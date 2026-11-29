@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const SESSION_KEY = "3kg-loader-shown";
+const SESSION_KEY = "3kg-loader-shown-v2";
 
 export default function Loader() {
   const reduceMotion = useReducedMotion();
@@ -36,13 +36,13 @@ export default function Loader() {
       onClick={() => setVisible(false)}
       className="fixed inset-0 z-50 grid cursor-pointer place-items-center overflow-hidden"
       style={{
-        backgroundColor: "var(--color-inverse-background)",
-        color: "var(--color-inverse-foreground)",
+        backgroundColor: "transparent",
+        color: "var(--color-foreground)",
         fontFamily: "var(--font-sans)",
       }}
     >
       <video
-        className="h-auto w-[min(64vw,24rem)] object-contain sm:w-[min(48vw,28rem)]"
+        className="h-auto w-[min(64vw,24rem)] object-contain mix-blend-multiply sm:w-[min(48vw,28rem)]"
         src="assets/brand/motion/loader.mp4"
         muted
         autoPlay
