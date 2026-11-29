@@ -36,6 +36,7 @@
   --color-muted: #707070;
   --color-line: rgb(16 16 16 / 14%);
   --color-accent: #ff3b00;
+  --color-loader-background: #e3e3e3;
   --color-inverse-background: #101010;
   --color-inverse-foreground: #ffffff;
   --font-sans: "Instrument Sans", system-ui, sans-serif;

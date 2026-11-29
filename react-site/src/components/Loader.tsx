@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const SESSION_KEY = "3kg-loader-shown-v2";
+const SESSION_KEY = "3kg-loader-shown-v3";
 
 export default function Loader() {
   const reduceMotion = useReducedMotion();
@@ -36,19 +36,20 @@ export default function Loader() {
       onClick={() => setVisible(false)}
       className="fixed inset-0 z-50 grid cursor-pointer place-items-center overflow-hidden"
       style={{
-        backgroundColor: "transparent",
+        backgroundColor: "var(--color-loader-background)",
         color: "var(--color-foreground)",
         fontFamily: "var(--font-sans)",
       }}
     >
       <video
-        className="h-auto w-[min(64vw,24rem)] object-contain mix-blend-multiply sm:w-[min(48vw,28rem)]"
-        src="assets/brand/motion/loader.mp4"
+        className="h-auto w-[min(64vw,24rem)] object-contain sm:w-[min(48vw,28rem)]"
         muted
         autoPlay
         playsInline
         onEnded={() => setVisible(false)}
-      />
+      >
+        <source src="assets/brand/motion/loader-transparent.webm" type="video/webm" />
+      </video>
       <span className="absolute bottom-[var(--space-page)] text-xs uppercase tracking-widest">
         click to skip
       </span>
