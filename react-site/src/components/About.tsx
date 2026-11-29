@@ -1,15 +1,21 @@
 import { motion, useReducedMotion } from "motion/react";
+import { useCms } from "../data/cms";
 
-const headingWords = ["Hello,", "we", "are", "Three", "Kilograms."];
+const fallbackHeading = "Hello, we are Three Kilograms.";
 
-const paragraphs = [
+const fallbackParagraphs = [
   "Great brands aren’t manufactured. They’re born, nurtured, and grown.",
   "At 3KG, we treat every brand like a living idea; one that deserves attention, care, and bold thinking to reach its full potential.",
   "We build brands through a combination of strategic thinking, creative campaigns, and integrated execution.",
 ];
 
 export default function About() {
+  const cms = useCms();
   const reduceMotion = useReducedMotion();
+  const about = cms?.homepage?.about;
+  const headingWords = (about?.heading || fallbackHeading).split(/\s+/);
+  const paragraphs = about?.paragraphs?.length ? about.paragraphs : fallbackParagraphs;
+  const italicWord = about?.italicWord || headingWords.at(-1);
 
   return (
     <section
@@ -23,7 +29,7 @@ export default function About() {
     >
       <div className="grid gap-y-12 md:grid-cols-12 md:gap-x-8">
         <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">
-          About us
+          {about?.label || "About us"}
         </p>
 
         <motion.h2
@@ -48,7 +54,7 @@ export default function About() {
               }}
               transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
             >
-              {index === headingWords.length - 1 ? (
+              {word === italicWord || index === headingWords.length - 1 && !about?.italicWord ? (
                 <em className="font-normal">{word}</em>
               ) : (
                 word
@@ -84,7 +90,9 @@ export default function About() {
               </motion.p>
             ))}
             <motion.a
-              href="#team"
+              href={about?.link?.href || "#team"}
+              target={about?.link?.newTab ? "_blank" : undefined}
+              rel={about?.link?.newTab ? "noreferrer" : undefined}
               variants={{
                 hidden: { opacity: 0, y: reduceMotion ? 0 : 24 },
                 visible: { opacity: 1, y: 0 },
@@ -92,7 +100,7 @@ export default function About() {
               transition={{ duration: reduceMotion ? 0 : 0.5, ease: "easeOut" }}
               className="mt-3 w-fit border-b border-[var(--color-foreground)] pb-1 text-base"
             >
-              Meet the people behind 3KG ↗
+              {about?.link?.label || "Meet the people behind 3KG ↗"}
             </motion.a>
           </div>
         </motion.div>

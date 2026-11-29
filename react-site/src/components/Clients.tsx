@@ -1,8 +1,16 @@
 import { motion, useReducedMotion } from "motion/react";
 import { clientSectors } from "../data/clients";
+import { useCms } from "../data/cms";
 
 export default function Clients() {
+  const cms = useCms();
   const reduceMotion = useReducedMotion();
+  const sectors = cms?.clientSectors?.length
+    ? cms.clientSectors.map((sector) => ({
+        sector: sector.name,
+        clients: sector.clients.map((client) => ({name: client.name, logo: client.logo.url})),
+      }))
+    : clientSectors;
 
   return (
     <section
@@ -17,12 +25,12 @@ export default function Clients() {
       <div className="mb-16 grid gap-8 md:grid-cols-12 md:items-end">
         <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Who we work with</p>
         <h2 className="text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9">
-          Clients.
+          {cms?.homepage?.clientsHeading || "Clients."}
         </h2>
       </div>
 
       <div>
-        {clientSectors.map((group, groupIndex) => (
+        {sectors.map((group, groupIndex) => (
           <section
             key={group.sector}
             aria-labelledby={`sector-${group.sector.replaceAll(" ", "-").toLowerCase()}`}

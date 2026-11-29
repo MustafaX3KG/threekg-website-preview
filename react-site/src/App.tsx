@@ -8,21 +8,24 @@ import Loader from "./components/Loader";
 import Navbar from "./components/Navbar";
 import Team from "./components/Team";
 import Work from "./components/Work";
+import { CmsProvider } from "./data/cms";
 
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <Loader />
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Disciplines />
-        <Work />
-        <Clients />
-        <Team />
-      </main>
-      <Footer />
+      <CmsProvider>
+        <Loader />
+        <Navbar />
+        <main>
+          <Hero />
+          <About />
+          <Disciplines />
+          <Work />
+          <Clients />
+          <Team />
+        </main>
+        <Footer />
+      </CmsProvider>
     </MotionConfig>
   );
 }

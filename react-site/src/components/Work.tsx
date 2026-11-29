@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { categoryLabels, workProjects, type WorkCategory, type WorkProject } from "../data/work";
 import ProjectModal from "./ProjectModal";
+import { useCms } from "../data/cms";
 
 type Filter = "all" | WorkCategory;
 
@@ -11,14 +12,27 @@ const filters: { id: Filter; label: string }[] = [
 ];
 
 export default function Work() {
+  const cms = useCms();
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("all");
   const [showAll, setShowAll] = useState(false);
   const [selectedProject, setSelectedProject] = useState<WorkProject | null>(null);
 
+  const allProjects = useMemo<WorkProject[]>(() => cms?.projects?.length
+    ? cms.projects.map((project) => ({
+        id: project.id,
+        title: project.title,
+        category: project.category as WorkCategory,
+        image: {src: project.coverImage.url, alt: project.coverImage.alt},
+        logo: project.clientLogo?.url,
+        tags: project.tags || [],
+        gallery: (project.gallery || []).map((image) => ({src: image.url, alt: image.alt})),
+      }))
+    : workProjects, [cms?.projects]);
+
   const filteredProjects = useMemo(
-    () => filter === "all" ? workProjects : workProjects.filter((project) => project.category === filter),
-    [filter],
+    () => filter === "all" ? allProjects : allProjects.filter((project) => project.category === filter),
+    [filter, allProjects],
   );
   const visibleProjects = showAll || filter !== "all" ? filteredProjects : filteredProjects.slice(0, 6);
 
@@ -35,13 +49,13 @@ export default function Work() {
       <div className="mb-12 grid gap-8 md:grid-cols-12 md:items-end">
         <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Portfolio / 2026</p>
         <h2 className="max-w-[8ch] text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9">
-          Selected work.
+          {cms?.homepage?.selectedWorkHeading || "Selected work."}
         </h2>
       </div>
 
       <div className="mb-10 flex gap-7 overflow-x-auto border-y border-[var(--color-line)] py-5" role="group" aria-label="Filter projects">
         {filters.map((item) => {
-          const count = item.id === "all" ? workProjects.length : workProjects.filter((project) => project.category === item.id).length;
+          const count = item.id === "all" ? allProjects.length : allProjects.filter((project) => project.category === item.id).length;
           return (
             <button
               key={item.id}
@@ -115,10 +129,10 @@ export default function Work() {
       </motion.div>
 
       <div className="mt-12 flex flex-col items-start justify-between gap-5 border-t border-[var(--color-line)] pt-6 sm:flex-row sm:items-center">
-        <p className="font-mono text-sm">{String(visibleProjects.length).padStart(2, "0")} / {String(workProjects.length).padStart(2, "0")} projects</p>
+        <p className="font-mono text-sm">{String(visibleProjects.length).padStart(2, "0")} / {String(allProjects.length).padStart(2, "0")} projects</p>
         {filter === "all" && !showAll && (
           <button type="button" onClick={() => setShowAll(true)} className="border-b border-[var(--color-foreground)] pb-1">
-            view all 23 projects ↓
+            view all {allProjects.length} projects ↓
           </button>
         )}
       </div>

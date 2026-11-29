@@ -1,19 +1,30 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useCms } from "../data/cms";
 
-const team = [
-  { id: 1, name: "Name", specialty: "Specialty", x: "14%", y: "41%" },
-  { id: 2, name: "Name", specialty: "Specialty", x: "27%", y: "31%" },
-  { id: 3, name: "Name", specialty: "Specialty", x: "40%", y: "39%" },
-  { id: 4, name: "Name", specialty: "Specialty", x: "52%", y: "28%" },
-  { id: 5, name: "Name", specialty: "Specialty", x: "65%", y: "38%" },
-  { id: 6, name: "Name", specialty: "Specialty", x: "77%", y: "30%" },
-  { id: 7, name: "Name", specialty: "Specialty", x: "87%", y: "43%" },
+const positions = [
+  { x: "14%", y: "41%" },
+  { x: "27%", y: "31%" },
+  { x: "40%", y: "39%" },
+  { x: "52%", y: "28%" },
+  { x: "65%", y: "38%" },
+  { x: "77%", y: "30%" },
+  { x: "87%", y: "43%" },
 ];
 
 export default function Team() {
+  const cms = useCms();
   const reduceMotion = useReducedMotion();
   const [activePerson, setActivePerson] = useState<number | null>(null);
+  const members = cms?.teamMembers?.length
+    ? cms.teamMembers
+    : positions.map((_, index) => ({name: "Name", specialty: "Specialty", order: index + 1}));
+  const team = members.slice(0, positions.length).map((person, index) => ({
+    id: index + 1,
+    name: person.name,
+    specialty: person.specialty,
+    ...positions[index],
+  }));
 
   return (
     <section
@@ -30,7 +41,7 @@ export default function Team() {
           From the 3KG company profile
         </p>
         <h2 className="max-w-[8ch] text-[clamp(3.5rem,8vw,7.5rem)] font-medium leading-[0.86] tracking-[-0.06em] md:col-span-9">
-          The people behind 3KG.
+          {cms?.homepage?.teamHeading || "The people behind 3KG."}
         </h2>
       </div>
 
@@ -43,8 +54,8 @@ export default function Team() {
         onMouseLeave={() => setActivePerson(null)}
       >
         <motion.img
-          src="assets/team/team-breakfast.webp"
-          alt="Seven people gathered around a breakfast table"
+          src={cms?.homepage?.teamPhoto?.url || "assets/team/team-breakfast.webp"}
+          alt={cms?.homepage?.teamPhoto?.alt || "Seven people gathered around a breakfast table"}
           animate={{ filter: activePerson === null ? "grayscale(1)" : "grayscale(0)", scale: activePerson === null || reduceMotion ? 1 : 1.015 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
           className="aspect-[4/3] w-full object-cover md:aspect-[16/9]"

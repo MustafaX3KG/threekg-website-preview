@@ -1,0 +1,47 @@
+import {defineArrayMember, defineField, defineType} from 'sanity'
+
+export const homepage = defineType({
+  name: 'homepage',
+  title: 'Homepage',
+  type: 'document',
+  fields: [
+    defineField({name: 'internalTitle', title: 'Internal title', type: 'string', initialValue: '3KG Homepage', readOnly: true}),
+    defineField({
+      name: 'heroSlides',
+      title: 'Hero slides',
+      type: 'array',
+      validation: (rule) => rule.required().min(1).max(3),
+      of: [defineArrayMember({
+        name: 'heroSlide',
+        title: 'Hero slide',
+        type: 'object',
+        fields: [
+          defineField({name: 'heading', title: 'Headline', type: 'string', validation: (rule) => rule.required()}),
+          defineField({name: 'video', title: 'Background video', type: 'file', options: {accept: 'video/*'}}),
+          defineField({name: 'poster', title: 'Poster / mobile fallback', type: 'imageWithAlt'}),
+          defineField({name: 'primaryLink', title: 'Primary link', type: 'link'}),
+          defineField({name: 'secondaryLink', title: 'Secondary link', type: 'link'}),
+        ],
+        preview: {select: {title: 'heading', media: 'poster'}},
+      })],
+    }),
+    defineField({
+      name: 'about',
+      title: 'About section',
+      type: 'object',
+      fields: [
+        defineField({name: 'label', title: 'Label', type: 'string', initialValue: 'About us'}),
+        defineField({name: 'heading', title: 'Heading', type: 'string', validation: (rule) => rule.required()}),
+        defineField({name: 'italicWord', title: 'Word displayed in italic', type: 'string'}),
+        defineField({name: 'paragraphs', title: 'Paragraphs', type: 'array', of: [defineArrayMember({type: 'text', rows: 3})]}),
+        defineField({name: 'link', title: 'Section link', type: 'link'}),
+      ],
+    }),
+    defineField({name: 'disciplinesHeading', title: 'Disciplines heading', type: 'string', initialValue: 'Six connected disciplines.'}),
+    defineField({name: 'selectedWorkHeading', title: 'Work heading', type: 'string', initialValue: 'Selected work.'}),
+    defineField({name: 'clientsHeading', title: 'Clients heading', type: 'string', initialValue: 'Clients.'}),
+    defineField({name: 'teamHeading', title: 'Team heading', type: 'string', initialValue: 'The people behind 3KG.'}),
+    defineField({name: 'teamPhoto', title: 'Team feature photo', type: 'imageWithAlt'}),
+  ],
+  preview: {prepare: () => ({title: 'Homepage'})},
+})

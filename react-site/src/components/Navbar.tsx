@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import MenuOverlay from "./MenuOverlay";
+import { useCms } from "../data/cms";
 
-const links = [
-  { label: "Studio", href: "#studio" },
-  { label: "Services", href: "#services" },
-  { label: "Work", href: "#work" },
-  { label: "Clients", href: "#clients" },
-  { label: "Contact", href: "#contact" },
+const defaultLinks = [
+  { label: "Studio", href: "#studio", newTab: false },
+  { label: "Services", href: "#services", newTab: false },
+  { label: "Work", href: "#work", newTab: false },
+  { label: "Clients", href: "#clients", newTab: false },
+  { label: "Contact", href: "#contact", newTab: false },
 ];
 
 export default function Navbar() {
+  const cms = useCms();
+  const links = cms?.settings?.navigation?.length ? cms.settings.navigation : defaultLinks;
+  const brandMark = cms?.settings?.brandMark?.url || "assets/brand/3kg-mark.png";
   const reduceMotion = useReducedMotion();
   const previousScroll = useRef(0);
   const [hidden, setHidden] = useState(false);
@@ -54,7 +58,7 @@ export default function Navbar() {
       >
         <a href="#top" aria-label="3KG home">
           <img
-            src="assets/brand/3kg-mark.png"
+            src={brandMark}
             alt="3KG"
             className="h-10 w-auto"
           />
@@ -62,7 +66,7 @@ export default function Navbar() {
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="text-sm">
+            <a key={link.href} href={link.href} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noreferrer" : undefined} className="text-sm">
               {link.label}
             </a>
           ))}
@@ -82,7 +86,7 @@ export default function Navbar() {
       <AnimatePresence>
         {menuOpen && (
           <div id="mobile-menu">
-            <MenuOverlay onClose={() => setMenuOpen(false)} />
+            <MenuOverlay onClose={() => setMenuOpen(false)} links={links} heading={cms?.settings?.menuHeading} />
           </div>
         )}
       </AnimatePresence>

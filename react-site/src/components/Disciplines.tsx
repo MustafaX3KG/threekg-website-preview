@@ -6,11 +6,12 @@ import {
   useScroll,
   useSpring,
 } from "motion/react";
+import { useCms } from "../data/cms";
 
 type Point = [number, number];
 type Form = Point[][];
 
-const disciplines = [
+const fallbackDisciplines = [
   { name: "Brand", category: "brand", services: ["Brand strategy", "Positioning", "Brand architecture", "Naming", "Verbal identity", "Visual identity systems", "Brand guidelines & rollout"] },
   { name: "Design", category: "design", services: ["Graphic design", "Editorial design", "Report design", "Publications", "Company profiles", "Presentation systems", "Packaging design"] },
   { name: "Campaigns", category: "campaigns", services: ["Campaign strategy", "Creative concepts", "Launch campaigns", "Integrated campaigns", "Content strategy", "Social media", "Media planning & buying"] },
@@ -115,6 +116,8 @@ function morphPaths(from: Form, to: Form, progress: number) {
 }
 
 export default function Disciplines() {
+  const cms = useCms();
+  const disciplines = cms?.disciplines?.length ? cms.disciplines : fallbackDisciplines;
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const [progress, setProgress] = useState(reduceMotion ? 1 : 0);
@@ -174,7 +177,7 @@ export default function Disciplines() {
         <div className="sticky top-16 z-10 self-start bg-[var(--color-background)] py-4 md:static md:self-center md:bg-transparent md:py-0">
           <p className="mb-8 font-mono text-xs uppercase tracking-[0.16em]">Our services</p>
           <h2 className="max-w-[10ch] text-[clamp(3rem,5.6vw,5.5rem)] font-medium leading-[0.9] tracking-[-0.055em]">
-            Six connected disciplines.
+            {cms?.homepage?.disciplinesHeading || "Six connected disciplines."}
           </h2>
           <svg
             aria-hidden="true"

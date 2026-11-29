@@ -1,36 +1,57 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCms } from "../data/cms";
 
-const slides = [
+const fallbackSlides = [
   {
     type: "video" as const,
     src: "assets/brand/motion/hero-wide.mp4",
     poster: "assets/brand/motion/hero-wide-poster.webp",
     alt: "3KG brand film",
+    heading: "Strategy first. Impact always.",
   },
   {
     type: "image" as const,
     src: "assets/profile/srnty-goldenhour.webp",
     alt: "SRNTY Hotels brand identity",
+    heading: "Strategy first. Impact always.",
   },
   {
     type: "image" as const,
     src: "assets/profile/zinger_04.webp",
     alt: "Americana recipe film",
+    heading: "Strategy first. Impact always.",
   },
 ];
 
-const headline = ["Strategy first.", "Impact always."];
-
 export default function Hero() {
+  const cms = useCms();
   const reduceMotion = useReducedMotion();
   const [activeSlide, setActiveSlide] = useState(0);
+  const slides = cms?.homepage?.heroSlides?.length
+    ? cms.homepage.heroSlides.map((item) => ({
+        type: item.videoUrl ? "video" as const : "image" as const,
+        src: item.videoUrl || item.poster?.url || "",
+        poster: item.poster?.url,
+        alt: item.poster?.alt || item.heading,
+        heading: item.heading,
+        primaryLink: item.primaryLink,
+        secondaryLink: item.secondaryLink,
+      }))
+    : fallbackSlides;
 
   const changeSlide = (direction: number) => {
     setActiveSlide((current) => (current + direction + slides.length) % slides.length);
   };
 
   const slide = slides[activeSlide];
+  const headline = slide.heading.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((line) => line.trim()) || [slide.heading];
+  const primaryLink = "primaryLink" in slide && slide.primaryLink
+    ? slide.primaryLink
+    : { label: "Meet 3KG ↓", href: "#studio", newTab: false };
+  const secondaryLink = "secondaryLink" in slide && slide.secondaryLink
+    ? slide.secondaryLink
+    : { label: "Explore our work ↗", href: "#work", newTab: false };
 
   return (
     <section
@@ -66,7 +87,7 @@ export default function Hero() {
               />
               <img
                 className="h-full w-full object-cover md:hidden"
-                src={slide.poster}
+                src={slide.poster || slide.src}
                 alt={slide.alt}
               />
             </>
@@ -105,11 +126,11 @@ export default function Hero() {
           </motion.h1>
 
           <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-sm">
-            <a href="#studio" className="border-b border-[var(--color-foreground)] pb-2">
-              Meet 3KG ↓
+            <a href={primaryLink.href} target={primaryLink.newTab ? "_blank" : undefined} rel={primaryLink.newTab ? "noreferrer" : undefined} className="border-b border-[var(--color-foreground)] pb-2">
+              {primaryLink.label}
             </a>
-            <a href="#work" className="border-b border-[var(--color-foreground)] pb-2">
-              Explore our work ↗
+            <a href={secondaryLink.href} target={secondaryLink.newTab ? "_blank" : undefined} rel={secondaryLink.newTab ? "noreferrer" : undefined} className="border-b border-[var(--color-foreground)] pb-2">
+              {secondaryLink.label}
             </a>
           </div>
         </div>

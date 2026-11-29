@@ -1,18 +1,21 @@
 import { motion, useReducedMotion } from "motion/react";
+import type { CmsLink } from "../data/cms";
 
 type MenuOverlayProps = {
   onClose: () => void;
+  links?: CmsLink[];
+  heading?: string;
 };
 
-const links = [
-  { label: "Studio", href: "#studio" },
-  { label: "Services", href: "#services" },
-  { label: "Work", href: "#work" },
-  { label: "Clients", href: "#clients" },
-  { label: "Contact", href: "#contact" },
+const defaultLinks = [
+  { label: "Studio", href: "#studio", newTab: false },
+  { label: "Services", href: "#services", newTab: false },
+  { label: "Work", href: "#work", newTab: false },
+  { label: "Clients", href: "#clients", newTab: false },
+  { label: "Contact", href: "#contact", newTab: false },
 ];
 
-export default function MenuOverlay({ onClose }: MenuOverlayProps) {
+export default function MenuOverlay({ onClose, links = defaultLinks, heading = "Explore 3KG" }: MenuOverlayProps) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -32,7 +35,7 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
       }}
     >
       <div className="flex items-center justify-between">
-        <p className="font-mono text-xs uppercase tracking-widest">Explore 3KG</p>
+        <p className="font-mono text-xs uppercase tracking-widest">{heading}</p>
         <button type="button" onClick={onClose} aria-label="Close menu">
           close
         </button>
@@ -56,6 +59,8 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
           <motion.a
             key={link.href}
             href={link.href}
+            target={link.newTab ? "_blank" : undefined}
+            rel={link.newTab ? "noreferrer" : undefined}
             onClick={onClose}
             className="border-b border-[var(--color-line)] py-3 text-[clamp(2.5rem,14vw,5rem)] leading-none"
             variants={{
