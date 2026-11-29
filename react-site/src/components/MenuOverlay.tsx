@@ -73,10 +73,6 @@ export default function MenuOverlay({ onClose, links = defaultLinks, heading = "
           </motion.a>
         ))}
       </motion.nav>
-
-      <a href="#team" onClick={onClose} className="text-sm">
-        Meet the team ↗
-      </a>
     </motion.div>
   );
 }

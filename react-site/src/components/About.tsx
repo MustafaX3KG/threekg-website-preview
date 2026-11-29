@@ -89,19 +89,6 @@ export default function About() {
                 {paragraph}
               </motion.p>
             ))}
-            <motion.a
-              href={about?.link?.href || "#team"}
-              target={about?.link?.newTab ? "_blank" : undefined}
-              rel={about?.link?.newTab ? "noreferrer" : undefined}
-              variants={{
-                hidden: { opacity: 0, y: reduceMotion ? 0 : 24 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              transition={{ duration: reduceMotion ? 0 : 0.5, ease: "easeOut" }}
-              className="mt-3 w-fit border-b border-[var(--color-foreground)] pb-1 text-base"
-            >
-              {about?.link?.label || "Meet the people behind 3KG ↗"}
-            </motion.a>
           </div>
         </motion.div>
       </div>

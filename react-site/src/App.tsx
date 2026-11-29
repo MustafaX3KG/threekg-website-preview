@@ -6,7 +6,6 @@ import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Loader from "./components/Loader";
 import Navbar from "./components/Navbar";
-import Team from "./components/Team";
 import Work from "./components/Work";
 import { CmsProvider } from "./data/cms";
 
@@ -22,7 +21,6 @@ export default function App() {
           <Disciplines />
           <Work />
           <Clients />
-          <Team />
         </main>
         <Footer />
       </CmsProvider>
