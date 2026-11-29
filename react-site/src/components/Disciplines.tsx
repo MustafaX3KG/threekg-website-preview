@@ -168,17 +168,18 @@ export default function Disciplines() {
       }}
     >
       <div className={desktop && !reduceMotion
-        ? "sticky top-0 grid min-h-svh grid-cols-[minmax(14rem,0.8fr)_minmax(0,2fr)] items-center gap-[var(--space-page)] px-[var(--space-page)] py-[var(--space-page)]"
-        : "grid gap-10 px-[var(--space-page)] py-[var(--space-section)] md:grid-cols-[minmax(14rem,0.8fr)_minmax(0,2fr)]"
+        ? "sticky top-0 grid min-h-svh grid-cols-[minmax(16rem,0.9fr)_minmax(0,2fr)] items-center gap-[var(--space-page)] border-t border-[var(--color-line)] px-[var(--space-page)] py-[var(--space-page)]"
+        : "grid gap-12 border-t border-[var(--color-line)] px-[var(--space-page)] py-[var(--space-section)] md:grid-cols-[minmax(16rem,0.9fr)_minmax(0,2fr)]"
       }>
         <div className="sticky top-16 z-10 self-start bg-[var(--color-background)] py-4 md:static md:self-center md:bg-transparent md:py-0">
-          <h2 className="max-w-[10ch] text-[clamp(2.5rem,7vw,4rem)] leading-[0.92] tracking-[-0.05em]">
+          <p className="mb-8 font-mono text-xs uppercase tracking-[0.16em]">Our services</p>
+          <h2 className="max-w-[10ch] text-[clamp(3rem,5.6vw,5.5rem)] font-medium leading-[0.9] tracking-[-0.055em]">
             Six connected disciplines.
           </h2>
           <svg
             aria-hidden="true"
             viewBox="-120 -120 240 240"
-            className="mt-8 aspect-square w-full max-w-72 overflow-visible"
+            className="mt-10 aspect-square w-full max-w-64 overflow-visible md:mt-12"
           >
             {paths.map((path, index) => (
               <motion.path
@@ -193,9 +194,13 @@ export default function Disciplines() {
               />
             ))}
           </svg>
+          <div className="mt-7 flex max-w-64 items-center justify-between border-t border-[var(--color-line)] pt-3 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[var(--color-muted)]">
+            <span>{desktop && !reduceMotion ? "Scroll to explore" : "Connected system"}</span>
+            <span>{String(activeIndex + 1).padStart(2, "0")} / 06</span>
+          </div>
         </div>
 
-        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
           {disciplines.map((discipline, index) => {
             const amount = reduceMotion || !desktop
               ? 1
@@ -205,19 +210,25 @@ export default function Disciplines() {
             return (
               <motion.article
                 key={discipline.category}
-                animate={{ opacity: amount, y: (1 - amount) * 16 }}
-                transition={{ duration: reduceMotion ? 0 : 0.12, ease: "easeOut" }}
+                initial={reduceMotion || desktop ? false : { opacity: 0, y: 24 }}
+                whileInView={reduceMotion || desktop ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                animate={desktop ? { opacity: amount, y: (1 - amount) * 16 } : undefined}
+                transition={{ duration: reduceMotion ? 0 : desktop ? 0.12 : 0.5, ease: "easeOut" }}
                 aria-hidden={desktop && !reduceMotion && amount < 0.01}
-                className="min-h-44"
+                className="min-h-48 border-t border-[var(--color-line)] pt-4"
               >
+                <span className="mb-7 block font-mono text-[0.65rem] tracking-[0.14em] text-[var(--color-muted)]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 <motion.a
                   href="#work"
                   data-category={discipline.category}
                   animate={{ opacity: titleProgress, y: (1 - titleProgress) * 8 }}
                   transition={{ duration: reduceMotion ? 0 : 0.1 }}
-                  className="inline-flex items-center gap-3 text-[clamp(1.4rem,2.2vw,2.4rem)] font-medium tracking-[-0.035em]"
+                  className="group inline-flex items-center gap-3 text-[clamp(1.5rem,2.2vw,2.4rem)] font-medium tracking-[-0.04em]"
                 >
-                  <svg aria-hidden="true" viewBox="-120 -120 240 240" className="size-6 overflow-visible">
+                  <svg aria-hidden="true" viewBox="-120 -120 240 240" className="size-6 overflow-visible transition-transform duration-300 group-hover:rotate-45">
                     {forms[discipline.category].map((strand, strandIndex) => (
                       <path
                         key={strandIndex}
@@ -233,7 +244,7 @@ export default function Disciplines() {
                   {discipline.name}
                 </motion.a>
 
-                <ul className="mt-4 space-y-1 text-sm leading-relaxed text-[var(--color-muted)]">
+                <ul className="mt-5 space-y-1 text-sm leading-relaxed text-[var(--color-muted)]">
                   {discipline.services.map((service, serviceIndex) => {
                     const delay = discipline.services.length > 1
                       ? serviceIndex / (discipline.services.length - 1) * 0.68

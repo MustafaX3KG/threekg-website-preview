@@ -25,16 +25,21 @@ export default function Work() {
   return (
     <section
       id="work"
-      className="px-[var(--space-page)] py-[var(--space-section)]"
+      className="border-t border-[var(--color-line)] px-[var(--space-page)] py-[var(--space-section)]"
       style={{
         backgroundColor: "var(--color-background)",
         color: "var(--color-foreground)",
         fontFamily: "var(--font-sans)",
       }}
     >
-      <h2 className="mb-12 max-w-[8ch] text-[clamp(4rem,12vw,11rem)] leading-[0.82] tracking-[-0.06em]">Selected work.</h2>
+      <div className="mb-12 grid gap-8 md:grid-cols-12 md:items-end">
+        <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Portfolio / 2026</p>
+        <h2 className="max-w-[8ch] text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9">
+          Selected work.
+        </h2>
+      </div>
 
-      <div className="mb-10 flex gap-6 overflow-x-auto border-y border-[var(--color-line)] py-4" role="group" aria-label="Filter projects">
+      <div className="mb-10 flex gap-7 overflow-x-auto border-y border-[var(--color-line)] py-5" role="group" aria-label="Filter projects">
         {filters.map((item) => {
           const count = item.id === "all" ? workProjects.length : workProjects.filter((project) => project.category === item.id).length;
           return (
@@ -46,16 +51,22 @@ export default function Work() {
                 setFilter(item.id);
                 setShowAll(item.id !== "all");
               }}
-              className="shrink-0 pb-1 text-sm"
-              style={{ borderBottom: filter === item.id ? "1px solid var(--color-foreground)" : "1px solid transparent" }}
+              className="relative shrink-0 pb-1 text-sm"
             >
               {item.label} <sup>{count}</sup>
+              {filter === item.id && (
+                <motion.span
+                  layoutId="active-work-filter"
+                  className="absolute inset-x-0 -bottom-px h-px bg-[var(--color-foreground)]"
+                  transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }}
+                />
+              )}
             </button>
           );
         })}
       </div>
 
-      <motion.div layout className="grid gap-[var(--space-page)] md:grid-cols-2">
+      <motion.div layout className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {visibleProjects.map((project) => (
             <motion.article
@@ -67,8 +78,17 @@ export default function Work() {
               whileHover={reduceMotion ? undefined : "hover"}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: reduceMotion ? 0 : 0.45 }}
-              className="group relative min-h-[34rem] cursor-pointer overflow-hidden"
+              role="button"
+              tabIndex={0}
+              aria-label={`Open ${project.title} project`}
+              className="group relative aspect-[4/5] cursor-pointer overflow-hidden"
               onClick={() => setSelectedProject(project)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedProject(project);
+                }
+              }}
             >
               <motion.img
                 variants={{ hover: { scale: 1.03 } }}
@@ -77,16 +97,16 @@ export default function Work() {
                 alt={project.image.alt}
                 className="absolute inset-0 h-full w-full object-cover"
               />
-              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--color-inverse-background) 78%, transparent), transparent 70%)" }} />
-              <div className="absolute inset-0 flex flex-col justify-between p-[var(--space-page)]" style={{ color: "var(--color-inverse-foreground)" }}>
-                {project.logo ? <img src={project.logo} alt={`${project.title} logo`} className="h-12 w-32 object-contain object-left" /> : <span />}
+              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--color-inverse-background) 82%, transparent), transparent 68%)" }} />
+              <div className="absolute inset-0 flex flex-col justify-between p-6" style={{ color: "var(--color-inverse-foreground)" }}>
+                {project.logo ? <img src={project.logo} alt="" className="h-10 w-28 object-contain object-left brightness-0 invert" /> : <span />}
                 <div>
                   <p className="mb-2 font-mono text-xs uppercase tracking-widest">{categoryLabels[project.category]}</p>
-                  <h3 className="text-4xl tracking-[-0.04em]">{project.title}</h3>
-                  <motion.div variants={{ hover: { opacity: 1, y: 0 } }} initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }} className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  <h3 className="text-[clamp(2rem,3vw,3rem)] leading-none tracking-[-0.045em]">{project.title}</h3>
+                  <motion.div variants={{ hover: { opacity: 1, y: 0 } }} initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 12 }} className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
                   </motion.div>
-                  <p className="mt-6 text-sm">View project ↗</p>
+                  <p className="mt-6 text-sm underline underline-offset-4">View project ↗</p>
                 </div>
               </div>
             </motion.article>

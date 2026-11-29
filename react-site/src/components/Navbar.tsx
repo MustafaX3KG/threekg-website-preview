@@ -42,11 +42,11 @@ export default function Navbar() {
         initial={false}
         animate={{ y: hidden && !menuOpen ? "-100%" : "0%" }}
         transition={{ duration: reduceMotion ? 0 : 0.3 }}
-        className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-[var(--space-page)] py-4"
+        className="fixed inset-x-0 top-0 z-50 flex h-20 items-center justify-between border-b border-[var(--color-line)] px-[var(--space-page)]"
         style={{
           backgroundColor: scrolled
             ? "color-mix(in srgb, var(--color-background) 85%, transparent)"
-            : "transparent",
+            : "var(--color-background)",
           color: "var(--color-foreground)",
           fontFamily: "var(--font-sans)",
           backdropFilter: scrolled ? "blur(16px)" : "none",
@@ -56,7 +56,7 @@ export default function Navbar() {
           <img
             src="assets/brand/3kg-mark.png"
             alt="3KG"
-            className="h-8 w-auto"
+            className="h-10 w-auto"
           />
         </a>
 

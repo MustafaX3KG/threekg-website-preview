@@ -36,10 +36,10 @@ export default function Hero() {
     <section
       id="top"
       aria-label="3KG featured work"
-      className="relative min-h-svh overflow-hidden"
+      className="relative min-h-svh overflow-hidden pt-20"
       style={{
-        backgroundColor: "var(--color-inverse-background)",
-        color: "var(--color-inverse-foreground)",
+        backgroundColor: "var(--color-background)",
+        color: "var(--color-foreground)",
         fontFamily: "var(--font-sans)",
       }}
     >
@@ -50,7 +50,7 @@ export default function Hero() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.8 }}
-          className="absolute inset-0"
+          className="absolute inset-x-0 bottom-0 top-20"
         >
           {slide.type === "video" ? (
             <>
@@ -76,58 +76,84 @@ export default function Hero() {
         </motion.div>
       </AnimatePresence>
 
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(to top, color-mix(in srgb, var(--color-inverse-background) 65%, transparent), transparent 65%)",
-        }}
-      />
+      <div className="relative z-10 flex min-h-[calc(100svh-5rem)] flex-col px-[var(--space-page)] py-6 sm:py-8">
+        <div className="my-auto max-w-[42rem] pb-16 pt-12 sm:pb-20">
+          <motion.h1
+            initial="hidden"
+            animate="visible"
+            className="max-w-[8.5ch] text-[clamp(3.25rem,7.4vw,6rem)] font-medium leading-[0.88] tracking-[-0.065em]"
+            variants={{
+              hidden: {},
+              visible: {
+                transition: { staggerChildren: reduceMotion ? 0 : 0.12 },
+              },
+            }}
+          >
+            {headline.map((line) => (
+              <motion.span
+                key={line}
+                className="block"
+                variants={{
+                  hidden: { opacity: 0, y: reduceMotion ? 0 : 30 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: reduceMotion ? 0 : 0.6, ease: "easeOut" }}
+              >
+                {line}
+              </motion.span>
+            ))}
+          </motion.h1>
 
-      <div className="relative z-10 flex min-h-svh flex-col justify-end gap-8 px-[var(--space-page)] py-[var(--space-page)]">
-        <motion.h1
-          initial="hidden"
-          animate="visible"
-          className="text-[clamp(3.5rem,12vw,10rem)] leading-[0.82] tracking-[-0.06em]"
-          variants={{
-            hidden: {},
-            visible: {
-              transition: { staggerChildren: reduceMotion ? 0 : 0.12 },
-            },
-          }}
-        >
-          {headline.map((line) => (
-            <motion.span
-              key={line}
-              className="block"
-              variants={{
-                hidden: { opacity: 0, y: reduceMotion ? 0 : 30 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              transition={{ duration: reduceMotion ? 0 : 0.6, ease: "easeOut" }}
-            >
-              {line}
-            </motion.span>
-          ))}
-        </motion.h1>
-
-        <div className="flex flex-col gap-5 text-sm sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex gap-6">
-            <a href="#studio">Meet 3KG ↓</a>
-            <a href="#work">Explore our work ↗</a>
+          <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+            <a href="#studio" className="border-b border-[var(--color-foreground)] pb-2">
+              Meet 3KG ↓
+            </a>
+            <a href="#work" className="border-b border-[var(--color-foreground)] pb-2">
+              Explore our work ↗
+            </a>
           </div>
+        </div>
 
-          <div className="flex items-center gap-4" aria-label="Slide controls">
-            <button type="button" onClick={() => changeSlide(-1)} aria-label="Previous slide">
+        <div className="flex items-center justify-between text-xs" aria-label="Slide controls">
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={() => changeSlide(-1)}
+              aria-label="Previous slide"
+              className="grid size-11 place-items-center rounded-full border border-[var(--color-foreground)] text-lg"
+            >
               ←
             </button>
-            <span aria-live="polite">
+            <span aria-live="polite" className="font-mono">
               {String(activeSlide + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
             </span>
-            <button type="button" onClick={() => changeSlide(1)} aria-label="Next slide">
-              →
-            </button>
+            <div className="flex gap-4" aria-label="Choose slide">
+              {slides.map((item, index) => (
+                <button
+                  key={item.src}
+                  type="button"
+                  aria-label={`Show slide ${index + 1}`}
+                  aria-pressed={activeSlide === index}
+                  onClick={() => setActiveSlide(index)}
+                  className="h-px w-5"
+                  style={{
+                    backgroundColor: activeSlide === index
+                      ? "var(--color-foreground)"
+                      : "var(--color-line)",
+                  }}
+                />
+              ))}
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => changeSlide(1)}
+            aria-label="Next slide"
+            className="grid size-11 place-items-center rounded-full border border-[var(--color-foreground)] text-lg"
+          >
+            →
+          </button>
         </div>
       </div>
     </section>

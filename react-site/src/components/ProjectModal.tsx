@@ -40,10 +40,10 @@ export default function ProjectModal({ project, projects, onClose, onSelect }: P
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.35 }}
+      initial={{ opacity: 0, y: reduceMotion ? 0 : "4%" }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: reduceMotion ? 0 : "4%" }}
+      transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
       className="fixed inset-0 z-50 overflow-y-auto"
       style={{
         backgroundColor: "var(--color-background)",
@@ -51,15 +51,15 @@ export default function ProjectModal({ project, projects, onClose, onSelect }: P
         fontFamily: "var(--font-sans)",
       }}
     >
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--color-line)] px-[var(--space-page)] py-4 backdrop-blur-xl" style={{ backgroundColor: "color-mix(in srgb, var(--color-background) 88%, transparent)" }}>
-        <button type="button" onClick={() => move(-1)}>← Previous project</button>
-        <span className="font-mono text-xs uppercase tracking-widest">{categoryLabels[project.category]}</span>
-        <button type="button" onClick={onClose} aria-label="Close project">close ×</button>
+      <header className="sticky top-0 z-10 grid grid-cols-3 items-center border-b border-[var(--color-line)] px-[var(--space-page)] py-5 backdrop-blur-xl" style={{ backgroundColor: "color-mix(in srgb, var(--color-background) 88%, transparent)" }}>
+        <button type="button" onClick={() => move(-1)} className="justify-self-start"><span className="hidden sm:inline">← Previous project</span><span className="sm:hidden">← Prev</span></button>
+        <span className="justify-self-center font-mono text-[0.65rem] uppercase tracking-widest">{categoryLabels[project.category]}</span>
+        <button type="button" onClick={onClose} aria-label="Close project" className="justify-self-end">close ×</button>
       </header>
 
       <div className="px-[var(--space-page)] py-[var(--space-section)]">
-        <p className="mb-5 font-mono text-xs uppercase tracking-widest">{project.title}</p>
-        <h2 id="project-modal-title" className="mb-16 text-[clamp(3.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.06em]">
+        <p className="mb-5 font-mono text-xs uppercase tracking-[0.16em]">{project.title}</p>
+        <h2 id="project-modal-title" className="mb-16 text-[clamp(3.5rem,11vw,10rem)] font-medium leading-[0.85] tracking-[-0.065em]">
           A closer look.
         </h2>
 
