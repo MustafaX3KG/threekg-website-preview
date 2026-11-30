@@ -12,29 +12,40 @@ const fonts = {
 
 export function textStyle(style?: CmsTextStyle): CmsProperties | undefined {
   if (!style) return undefined
-  return {
-    '--cms-text-size-mobile': style.mobileSize ? `${style.mobileSize}px` : 'inherit',
-    '--cms-text-size-desktop': style.desktopSize ? `${style.desktopSize}px` : 'inherit',
-    fontFamily: style.fontFamily ? fonts[style.fontFamily] : undefined,
-    color: style.color || undefined,
-    fontWeight: style.weight || undefined,
-    textAlign: style.alignment || undefined,
-  }
+  const result: CmsProperties = {}
+  if (style.mobileSize) result['--cms-text-size-mobile'] = `${style.mobileSize}px`
+  if (style.desktopSize) result['--cms-text-size-desktop'] = `${style.desktopSize}px`
+  if (style.fontFamily) result.fontFamily = fonts[style.fontFamily]
+  if (style.color) result.color = style.color
+  if (style.weight) result.fontWeight = style.weight
+  if (style.alignment) result.textAlign = style.alignment
+  return result
+}
+
+export function textSizeClass(style?: CmsTextStyle) {
+  return style?.mobileSize || style?.desktopSize ? 'cms-text-style' : ''
 }
 
 export function imageStyle(image?: CmsImage | {display?: CmsImage['display']}): CmsProperties | undefined {
   const display = image?.display
   if (!display) return undefined
   const margin = display.alignment === 'left' ? '0 auto 0 0' : display.alignment === 'right' ? '0 0 0 auto' : '0 auto'
-  return {
-    '--cms-image-width-mobile': `${display.mobileWidth ?? 100}%`,
-    '--cms-image-width-desktop': `${display.desktopWidth ?? 100}%`,
-    '--cms-image-height-mobile': display.mobileHeight ? `${display.mobileHeight}px` : 'auto',
-    '--cms-image-height-desktop': display.desktopHeight ? `${display.desktopHeight}px` : 'auto',
-    objectFit: display.fit || undefined,
-    borderRadius: display.cornerRadius ? `${display.cornerRadius}px` : undefined,
-    margin,
-  }
+  const result: CmsProperties = {}
+  if (display.mobileWidth) result['--cms-image-width-mobile'] = `${display.mobileWidth}%`
+  if (display.desktopWidth) result['--cms-image-width-desktop'] = `${display.desktopWidth}%`
+  if (display.mobileHeight) result['--cms-image-height-mobile'] = `${display.mobileHeight}px`
+  if (display.desktopHeight) result['--cms-image-height-desktop'] = `${display.desktopHeight}px`
+  if (display.fit) result.objectFit = display.fit
+  if (display.cornerRadius !== undefined) result.borderRadius = `${display.cornerRadius}px`
+  if (display.alignment) result.margin = margin
+  return result
+}
+
+export function imageSizeClass(image?: CmsImage | {display?: CmsImage['display']}) {
+  const display = image?.display
+  return display?.mobileWidth || display?.desktopWidth || display?.mobileHeight || display?.desktopHeight
+    ? 'cms-managed-image'
+    : ''
 }
 
 export function siteTypographyStyle(styles?: {headingStyle?: CmsTextStyle; bodyStyle?: CmsTextStyle; labelStyle?: CmsTextStyle}): CmsProperties | undefined {
@@ -51,4 +62,17 @@ export function siteTypographyStyle(styles?: {headingStyle?: CmsTextStyle; bodyS
     if (style.alignment) result[`--cms-${name}-alignment`] = style.alignment
   }
   return result
+}
+
+export function siteTypographyClasses(styles?: {headingStyle?: CmsTextStyle; bodyStyle?: CmsTextStyle; labelStyle?: CmsTextStyle}) {
+  const classes = ['cms-site-root']
+  for (const [name, style] of [['heading', styles?.headingStyle], ['body', styles?.bodyStyle], ['label', styles?.labelStyle]] as const) {
+    if (!style) continue
+    if (style.mobileSize || style.desktopSize) classes.push(`cms-${name}-size`)
+    if (style.fontFamily) classes.push(`cms-${name}-font`)
+    if (style.color) classes.push(`cms-${name}-color`)
+    if (style.weight) classes.push(`cms-${name}-weight`)
+    if (style.alignment) classes.push(`cms-${name}-alignment`)
+  }
+  return classes.join(' ')
 }

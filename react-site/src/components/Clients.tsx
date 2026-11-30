@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { clientSectors } from "../data/clients";
 import { useCms } from "../data/cms";
-import { imageStyle, textStyle } from "../styles/cmsStyles";
+import { imageSizeClass, imageStyle, textSizeClass, textStyle } from "../styles/cmsStyles";
 
 export default function Clients() {
   const cms = useCms();
@@ -11,7 +11,10 @@ export default function Clients() {
         sector: sector.name,
         clients: sector.clients.map((client) => ({name: client.name, logo: client.logo.url, image: client.logo})),
       }))
-    : clientSectors;
+    : clientSectors.map((sector) => ({
+        sector: sector.sector,
+        clients: sector.clients.map((client) => ({...client, image: undefined})),
+      }));
 
   return (
     <section
@@ -25,7 +28,7 @@ export default function Clients() {
     >
       <div className="mb-16 grid gap-8 md:grid-cols-12 md:items-end">
         <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Who we work with</p>
-        <h2 className="cms-text-style text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9" style={textStyle(cms?.homepage?.clientsHeadingStyle)}>
+        <h2 className={`${textSizeClass(cms?.homepage?.clientsHeadingStyle)} text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9`} style={textStyle(cms?.homepage?.clientsHeadingStyle)}>
           {cms?.homepage?.clientsHeading || "Clients."}
         </h2>
       </div>
@@ -76,8 +79,8 @@ export default function Clients() {
                   <motion.img
                     src={client.logo}
                     alt={`${client.name} logo`}
-                    className="max-h-14 w-full max-w-36 object-contain"
-                    style={{...("image" in client && client.image ? imageStyle(client.image) : {}), filter: "grayscale(1)"}}
+                    className={`${imageSizeClass(client.image)} max-h-14 w-full max-w-36 object-contain`}
+                    style={{...(client.image ? imageStyle(client.image) : {}), filter: "grayscale(1)"}}
                     variants={{
                       hover: { filter: "grayscale(0)" },
                     }}

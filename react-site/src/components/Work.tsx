@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { categoryLabels, workProjects, type WorkCategory, type WorkProject } from "../data/work";
 import ProjectModal from "./ProjectModal";
 import { useCms } from "../data/cms";
-import { imageStyle, textStyle } from "../styles/cmsStyles";
+import { imageSizeClass, imageStyle, textSizeClass, textStyle } from "../styles/cmsStyles";
 
 type Filter = "all" | WorkCategory;
 
@@ -85,7 +85,7 @@ export default function Work() {
     >
       <div className="mb-12 grid gap-8 md:grid-cols-12 md:items-end">
         <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Portfolio / 2026</p>
-        <h2 className="cms-text-style max-w-[8ch] text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9" style={textStyle(cms?.homepage?.selectedWorkHeadingStyle)}>
+        <h2 className={`${textSizeClass(cms?.homepage?.selectedWorkHeadingStyle)} max-w-[8ch] text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9`} style={textStyle(cms?.homepage?.selectedWorkHeadingStyle)}>
           {cms?.homepage?.selectedWorkHeading || "Selected work."}
         </h2>
       </div>
@@ -147,7 +147,7 @@ export default function Work() {
                 src={project.image.src}
                 alt={project.image.alt}
                 style={imageStyle(project.image)}
-                className="cms-managed-image absolute inset-0 h-full w-full object-cover"
+                className={`${imageSizeClass(project.image)} absolute inset-0 h-full w-full object-cover`}
               />
               <div className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--color-inverse-background) 82%, transparent), transparent 68%)" }} />
               <div className="absolute inset-0 flex flex-col justify-between p-6" style={{ color: "var(--color-inverse-foreground)" }}>

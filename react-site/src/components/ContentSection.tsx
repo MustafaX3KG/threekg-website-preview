@@ -1,6 +1,6 @@
 import {motion, useReducedMotion} from 'motion/react'
 import type {CmsContentSection} from '../data/cms'
-import {imageStyle, textStyle} from '../styles/cmsStyles'
+import {imageSizeClass, imageStyle, textSizeClass, textStyle} from '../styles/cmsStyles'
 
 export default function ContentSection({section}: {section: CmsContentSection}) {
   const reduceMotion = useReducedMotion()
@@ -23,7 +23,7 @@ export default function ContentSection({section}: {section: CmsContentSection}) 
       playsInline
     />
   ) : section.image ? (
-    <img src={section.image.url} alt={section.image.alt} className="cms-managed-image h-full w-full object-cover" style={imageStyle(section.image)} />
+    <img src={section.image.url} alt={section.image.alt} className={`${imageSizeClass(section.image)} h-full w-full object-cover`} style={imageStyle(section.image)} />
   ) : null
 
   return (
@@ -43,14 +43,14 @@ export default function ContentSection({section}: {section: CmsContentSection}) 
 
         {section.layout !== 'media' || section.label || section.heading || section.paragraphs?.length || section.cta ? (
           <div className={section.layout === 'stacked' ? 'max-w-5xl' : ''}>
-            {section.label ? <p className="cms-text-style mb-8 font-mono text-xs uppercase tracking-[0.16em]" style={textStyle(section.labelStyle)}>{section.label}</p> : null}
+            {section.label ? <p className={`${textSizeClass(section.labelStyle)} mb-8 font-mono text-xs uppercase tracking-[0.16em]`} style={textStyle(section.labelStyle)}>{section.label}</p> : null}
             {section.heading ? (
-              <h2 className="cms-text-style max-w-[12ch] text-[clamp(3rem,8vw,7rem)] font-medium leading-[0.88] tracking-[-0.06em]" style={textStyle(section.headingStyle)}>
+              <h2 className={`${textSizeClass(section.headingStyle)} max-w-[12ch] text-[clamp(3rem,8vw,7rem)] font-medium leading-[0.88] tracking-[-0.06em]`} style={textStyle(section.headingStyle)}>
                 {section.heading}
               </h2>
             ) : null}
             {section.paragraphs?.length ? (
-              <div className="cms-text-style mt-10 max-w-2xl space-y-6 text-[clamp(1.125rem,1.5vw,1.5rem)] leading-relaxed" style={textStyle(section.bodyStyle)}>
+              <div className={`${textSizeClass(section.bodyStyle)} mt-10 max-w-2xl space-y-6 text-[clamp(1.125rem,1.5vw,1.5rem)] leading-relaxed`} style={textStyle(section.bodyStyle)}>
                 {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               </div>
             ) : null}

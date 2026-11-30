@@ -21,29 +21,63 @@ body {
   font-size: var(--cms-text-size-mobile);
 }
 
-.cms-site-root {
+.cms-site-root.cms-body-font {
   font-family: var(--cms-body-font);
+}
+
+.cms-site-root.cms-body-size {
   font-size: var(--cms-body-size-mobile);
+}
+
+.cms-site-root.cms-body-color {
   color: var(--cms-body-color);
+}
+
+.cms-site-root.cms-body-weight {
   font-weight: var(--cms-body-weight);
+}
+
+.cms-site-root.cms-body-alignment {
   text-align: var(--cms-body-alignment);
 }
 
-.cms-site-root h1:not(.cms-text-style),
-.cms-site-root h2:not(.cms-text-style),
-.cms-site-root h3:not(.cms-text-style) {
+.cms-site-root.cms-heading-font :is(h1, h2, h3):not(.cms-text-style) {
   font-family: var(--cms-heading-font);
+}
+
+.cms-site-root.cms-heading-size :is(h1, h2, h3):not(.cms-text-style) {
   font-size: var(--cms-heading-size-mobile);
+}
+
+.cms-site-root.cms-heading-color :is(h1, h2, h3):not(.cms-text-style) {
   color: var(--cms-heading-color);
+}
+
+.cms-site-root.cms-heading-weight :is(h1, h2, h3):not(.cms-text-style) {
   font-weight: var(--cms-heading-weight);
+}
+
+.cms-site-root.cms-heading-alignment :is(h1, h2, h3):not(.cms-text-style) {
   text-align: var(--cms-heading-alignment);
 }
 
-.cms-site-root .font-mono:not(.cms-text-style) {
+.cms-site-root.cms-label-font .font-mono:not(.cms-text-style) {
   font-family: var(--cms-label-font);
+}
+
+.cms-site-root.cms-label-size .font-mono:not(.cms-text-style) {
   font-size: var(--cms-label-size-mobile);
+}
+
+.cms-site-root.cms-label-color .font-mono:not(.cms-text-style) {
   color: var(--cms-label-color);
+}
+
+.cms-site-root.cms-label-weight .font-mono:not(.cms-text-style) {
   font-weight: var(--cms-label-weight);
+}
+
+.cms-site-root.cms-label-alignment .font-mono:not(.cms-text-style) {
   text-align: var(--cms-label-alignment);
 }
 
@@ -64,17 +98,15 @@ body {
     height: var(--cms-image-height-desktop, var(--cms-image-height-mobile));
   }
 
-  .cms-site-root {
+  .cms-site-root.cms-body-size {
     font-size: var(--cms-body-size-desktop, var(--cms-body-size-mobile));
   }
 
-  .cms-site-root h1:not(.cms-text-style),
-  .cms-site-root h2:not(.cms-text-style),
-  .cms-site-root h3:not(.cms-text-style) {
+  .cms-site-root.cms-heading-size :is(h1, h2, h3):not(.cms-text-style) {
     font-size: var(--cms-heading-size-desktop, var(--cms-heading-size-mobile));
   }
 
-  .cms-site-root .font-mono:not(.cms-text-style) {
+  .cms-site-root.cms-label-size .font-mono:not(.cms-text-style) {
     font-size: var(--cms-label-size-desktop, var(--cms-label-size-mobile));
   }
 }
