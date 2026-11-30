@@ -1,3 +1,22 @@
+type WorkTextStyle = {
+  fontFamily?: 'sans' | 'mono' | 'system' | 'serif';
+  desktopSize?: number;
+  mobileSize?: number;
+  color?: string;
+  weight?: number;
+  alignment?: 'left' | 'center' | 'right';
+};
+
+type WorkImageDisplay = {
+  desktopWidth?: number;
+  mobileWidth?: number;
+  desktopHeight?: number;
+  mobileHeight?: number;
+  fit?: 'cover' | 'contain' | 'fill';
+  alignment?: 'left' | 'center' | 'right';
+  cornerRadius?: number;
+};
+
 export type WorkCategory =
   | "brand"
   | "design"
@@ -10,6 +29,8 @@ export type WorkCategory =
 export type WorkImage = {
   src: string;
   alt: string;
+  caption?: string;
+  display?: WorkImageDisplay;
 };
 
 export type WorkProject = {
@@ -29,6 +50,11 @@ export type WorkProject = {
   challenge?: string;
   solution?: string;
   impact?: string;
+  titleStyle?: WorkTextStyle;
+  subtitleStyle?: WorkTextStyle;
+  overviewStyle?: WorkTextStyle;
+  storyStyle?: WorkTextStyle;
+  galleryHeadingStyle?: WorkTextStyle;
 };
 
 export const categoryLabels: Record<WorkCategory, string> = {
@@ -344,3 +370,4 @@ export const workProjects: WorkProject[] = [
     ],
   },
 ];
+

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import MenuOverlay from "./MenuOverlay";
 import { useCms } from "../data/cms";
+import { imageStyle } from "../styles/cmsStyles";
 
 const defaultLinks = [
   { label: "Studio", href: "#studio", newTab: false },
@@ -60,7 +61,8 @@ export default function Navbar() {
           <img
             src={brandMark}
             alt="3KG"
-            className="h-10 w-auto"
+            className="cms-managed-image h-10 w-auto"
+            style={imageStyle(cms?.settings?.brandMark)}
           />
         </a>
 

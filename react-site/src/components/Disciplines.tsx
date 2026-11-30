@@ -7,6 +7,7 @@ import {
   useSpring,
 } from "motion/react";
 import { useCms } from "../data/cms";
+import { textStyle } from "../styles/cmsStyles";
 
 type Point = [number, number];
 type Form = Point[][];
@@ -176,7 +177,7 @@ export default function Disciplines() {
       }>
         <div className="sticky top-16 z-10 self-start bg-[var(--color-background)] py-4 md:static md:self-center md:bg-transparent md:py-0">
           <p className="mb-8 font-mono text-xs uppercase tracking-[0.16em]">Our services</p>
-          <h2 className="max-w-[10ch] text-[clamp(3rem,5.6vw,5.5rem)] font-medium leading-[0.9] tracking-[-0.055em]">
+          <h2 className="cms-text-style max-w-[10ch] text-[clamp(3rem,5.6vw,5.5rem)] font-medium leading-[0.9] tracking-[-0.055em]" style={textStyle(cms?.homepage?.disciplinesHeadingStyle)}>
             {cms?.homepage?.disciplinesHeading || "Six connected disciplines."}
           </h2>
           <svg

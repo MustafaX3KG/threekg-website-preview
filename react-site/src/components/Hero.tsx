@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCms } from "../data/cms";
+import { imageStyle, textStyle } from "../styles/cmsStyles";
 
 const fallbackSlides = [
   {
@@ -35,6 +36,8 @@ export default function Hero() {
         poster: item.poster?.url,
         alt: item.poster?.alt || item.heading,
         heading: item.heading,
+        headingStyle: item.headingStyle,
+        image: item.poster,
         primaryLink: item.primaryLink,
         secondaryLink: item.secondaryLink,
       }))
@@ -86,13 +89,14 @@ export default function Hero() {
                 aria-label={slide.alt}
               />
               <img
-                className="h-full w-full object-cover md:hidden"
+                className="cms-managed-image h-full w-full object-cover md:hidden"
                 src={slide.poster || slide.src}
                 alt={slide.alt}
+                style={imageStyle("image" in slide ? slide.image : undefined)}
               />
             </>
           ) : (
-            <img className="h-full w-full object-cover" src={slide.src} alt={slide.alt} />
+            <img className="cms-managed-image h-full w-full object-cover" src={slide.src} alt={slide.alt} style={imageStyle("image" in slide ? slide.image : undefined)} />
           )}
         </motion.div>
       </AnimatePresence>
@@ -102,7 +106,8 @@ export default function Hero() {
           <motion.h1
             initial="hidden"
             animate="visible"
-            className="max-w-[8.5ch] text-[clamp(3.25rem,7.4vw,6rem)] font-medium leading-[0.88] tracking-[-0.065em]"
+            className="cms-text-style max-w-[8.5ch] text-[clamp(3.25rem,7.4vw,6rem)] font-medium leading-[0.88] tracking-[-0.065em]"
+            style={textStyle("headingStyle" in slide ? slide.headingStyle : undefined)}
             variants={{
               hidden: {},
               visible: {

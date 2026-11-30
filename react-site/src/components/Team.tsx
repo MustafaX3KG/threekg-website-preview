@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCms } from "../data/cms";
+import { imageStyle } from "../styles/cmsStyles";
 
 const positions = [
   { x: "14%", y: "41%" },
@@ -58,7 +59,8 @@ export default function Team() {
           alt={cms?.homepage?.teamPhoto?.alt || "Seven people gathered around a breakfast table"}
           animate={{ filter: activePerson === null ? "grayscale(1)" : "grayscale(0)", scale: activePerson === null || reduceMotion ? 1 : 1.015 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
-          className="aspect-[4/3] w-full object-cover md:aspect-[16/9]"
+          className="cms-managed-image aspect-[4/3] w-full object-cover md:aspect-[16/9]"
+          style={imageStyle(cms?.homepage?.teamPhoto)}
         />
 
         {team.map((person) => (

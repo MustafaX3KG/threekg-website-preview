@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { clientSectors } from "../data/clients";
 import { useCms } from "../data/cms";
+import { imageStyle, textStyle } from "../styles/cmsStyles";
 
 export default function Clients() {
   const cms = useCms();
@@ -8,7 +9,7 @@ export default function Clients() {
   const sectors = cms?.clientSectors?.length
     ? cms.clientSectors.map((sector) => ({
         sector: sector.name,
-        clients: sector.clients.map((client) => ({name: client.name, logo: client.logo.url})),
+        clients: sector.clients.map((client) => ({name: client.name, logo: client.logo.url, image: client.logo})),
       }))
     : clientSectors;
 
@@ -24,7 +25,7 @@ export default function Clients() {
     >
       <div className="mb-16 grid gap-8 md:grid-cols-12 md:items-end">
         <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Who we work with</p>
-        <h2 className="text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9">
+        <h2 className="cms-text-style text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9" style={textStyle(cms?.homepage?.clientsHeadingStyle)}>
           {cms?.homepage?.clientsHeading || "Clients."}
         </h2>
       </div>
@@ -76,7 +77,7 @@ export default function Clients() {
                     src={client.logo}
                     alt={`${client.name} logo`}
                     className="max-h-14 w-full max-w-36 object-contain"
-                    style={{ filter: "grayscale(1)" }}
+                    style={{...("image" in client && client.image ? imageStyle(client.image) : {}), filter: "grayscale(1)"}}
                     variants={{
                       hover: { filter: "grayscale(0)" },
                     }}

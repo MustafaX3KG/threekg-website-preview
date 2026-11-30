@@ -10,6 +10,7 @@ import Navbar from "./components/Navbar";
 import Team from "./components/Team";
 import Work from "./components/Work";
 import { CmsProvider, useCms, type CmsPageSection } from "./data/cms";
+import { siteTypographyStyle } from "./styles/cmsStyles";
 
 const defaultSections: CmsPageSection[] = [
   { _key: "hero", _type: "sectionReference", sectionType: "hero" },
@@ -43,14 +44,23 @@ function Homepage() {
   );
 }
 
+function SiteShell() {
+  const cms = useCms();
+  return (
+    <div className="cms-site-root" style={siteTypographyStyle(cms?.settings)}>
+      <Loader />
+      <Navbar />
+      <Homepage />
+      <Footer />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <CmsProvider>
-        <Loader />
-        <Navbar />
-        <Homepage />
-        <Footer />
+        <SiteShell />
       </CmsProvider>
     </MotionConfig>
   );

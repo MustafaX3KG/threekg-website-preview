@@ -8,5 +8,6 @@ export const imageWithAlt = defineType({
   fields: [
     defineField({name: 'alt', title: 'Alternative text', type: 'string', validation: (rule) => rule.required()}),
     defineField({name: 'caption', title: 'Caption', type: 'string'}),
+    defineField({name: 'display', title: 'Size and phone size', type: 'imageDisplay'}),
   ],
 })

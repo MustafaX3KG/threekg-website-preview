@@ -1,9 +1,27 @@
 import {createContext, useContext, useEffect, useState, type ReactNode} from 'react'
 
 export type CmsLink = {label: string; href: string; newTab?: boolean}
-export type CmsImage = {url: string; alt: string; caption?: string}
+export type CmsTextStyle = {
+  fontFamily?: 'sans' | 'mono' | 'system' | 'serif'
+  desktopSize?: number
+  mobileSize?: number
+  color?: string
+  weight?: number
+  alignment?: 'left' | 'center' | 'right'
+}
+export type CmsImageDisplay = {
+  desktopWidth?: number
+  mobileWidth?: number
+  desktopHeight?: number
+  mobileHeight?: number
+  fit?: 'cover' | 'contain' | 'fill'
+  alignment?: 'left' | 'center' | 'right'
+  cornerRadius?: number
+}
+export type CmsImage = {url: string; alt: string; caption?: string; display?: CmsImageDisplay}
 export type CmsHeroSlide = {
   heading: string
+  headingStyle?: CmsTextStyle
   videoUrl?: string
   poster?: CmsImage
   primaryLink?: CmsLink
@@ -29,6 +47,11 @@ export type CmsProject = {
   challenge?: string
   solution?: string
   impact?: string
+  titleStyle?: CmsTextStyle
+  subtitleStyle?: CmsTextStyle
+  overviewStyle?: CmsTextStyle
+  storyStyle?: CmsTextStyle
+  galleryHeadingStyle?: CmsTextStyle
 }
 export type CmsClientSector = {
   name: string
@@ -57,6 +80,9 @@ export type CmsContentSection = {
   videoUrl?: string
   videoPoster?: CmsImage
   cta?: CmsLink
+  labelStyle?: CmsTextStyle
+  headingStyle?: CmsTextStyle
+  bodyStyle?: CmsTextStyle
 }
 export type CmsPageSection = CmsSectionReference | CmsContentSection
 
@@ -64,10 +90,13 @@ export type CmsContent = {
   homepage?: {
     sections?: CmsPageSection[]
     heroSlides?: CmsHeroSlide[]
-    about?: {label?: string; heading?: string; italicWord?: string; paragraphs?: string[]; link?: CmsLink}
+    about?: {label?: string; heading?: string; italicWord?: string; paragraphs?: string[]; link?: CmsLink; headingStyle?: CmsTextStyle; bodyStyle?: CmsTextStyle}
     disciplinesHeading?: string
     selectedWorkHeading?: string
     clientsHeading?: string
+    disciplinesHeadingStyle?: CmsTextStyle
+    selectedWorkHeadingStyle?: CmsTextStyle
+    clientsHeadingStyle?: CmsTextStyle
     teamHeading?: string
     teamPhoto?: CmsImage
   }
@@ -81,6 +110,9 @@ export type CmsContent = {
     contactUrl?: string
     footerLinks?: CmsLink[]
     copyright?: string
+    headingStyle?: CmsTextStyle
+    bodyStyle?: CmsTextStyle
+    labelStyle?: CmsTextStyle
   }
   disciplines?: CmsDiscipline[]
   projects?: CmsProject[]
@@ -97,33 +129,35 @@ const query = `{
       _key, _type, hidden,
       _type == "sectionReference" => {sectionType},
       _type == "contentSection" => {
-        internalTitle, "anchorId": anchorId.current, theme, layout, label, heading, paragraphs,
-        "image": image{alt, caption, "url": asset->url},
+        internalTitle, "anchorId": anchorId.current, theme, layout, label, heading, paragraphs, labelStyle, headingStyle, bodyStyle,
+        "image": image{alt, caption, display, "url": asset->url},
         "videoUrl": video.asset->url,
-        "videoPoster": videoPoster{alt, caption, "url": asset->url},
+        "videoPoster": videoPoster{alt, caption, display, "url": asset->url},
         cta
       }
     },
-    "heroSlides": heroSlides[]{heading, "videoUrl": video.asset->url, "poster": poster{alt, caption, "url": asset->url}, primaryLink, secondaryLink},
+    "heroSlides": heroSlides[]{heading, headingStyle, "videoUrl": video.asset->url, "poster": poster{alt, caption, display, "url": asset->url}, primaryLink, secondaryLink},
     about, disciplinesHeading, selectedWorkHeading, clientsHeading, teamHeading,
-    "teamPhoto": teamPhoto{alt, caption, "url": asset->url}
+    disciplinesHeadingStyle, selectedWorkHeadingStyle, clientsHeadingStyle,
+    "teamPhoto": teamPhoto{alt, caption, display, "url": asset->url}
   },
   "settings": *[_id == "siteSettings"][0]{
-    siteTitle, "brandMark": brandMark{alt, "url": asset->url}, navigation, menuHeading,
-    contactLabel, contactHeading, contactUrl, footerLinks, copyright
+    siteTitle, "brandMark": brandMark{alt, display, "url": asset->url}, navigation, menuHeading,
+    contactLabel, contactHeading, contactUrl, footerLinks, copyright, headingStyle, bodyStyle, labelStyle
   },
   "disciplines": *[_type == "discipline"] | order(order asc){name, category, order, services},
   "projects": *[_type == "project"] | order(order asc){
     "id": slug.current, title, category, featured, order, subtitle, overview, clientName, year, market, scope, challenge, solution, impact,
-    "coverImage": coverImage{alt, caption, "url": asset->url},
-    "clientLogo": clientLogo{alt, "url": asset->url}, tags,
-    "gallery": gallery[]{alt, caption, "url": asset->url}
+    titleStyle, subtitleStyle, overviewStyle, storyStyle, galleryHeadingStyle,
+    "coverImage": coverImage{alt, caption, display, "url": asset->url},
+    "clientLogo": clientLogo{alt, display, "url": asset->url}, tags,
+    "gallery": gallery[]{alt, caption, display, "url": asset->url}
   },
   "clientSectors": *[_type == "clientSector"] | order(order asc){
-    name, order, "clients": clients[]{name, website, "logo": logo{alt, "url": asset->url}}
+    name, order, "clients": clients[]{name, website, "logo": logo{alt, display, "url": asset->url}}
   },
   "teamMembers": *[_type == "teamMember"] | order(order asc){
-    name, specialty, order, bio, "photo": photo{alt, "url": asset->url}
+    name, specialty, order, bio, "photo": photo{alt, display, "url": asset->url}
   }
 }`
 

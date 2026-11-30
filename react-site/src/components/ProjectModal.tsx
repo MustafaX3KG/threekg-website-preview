@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { categoryLabels, type WorkProject } from "../data/work";
+import { imageStyle, textStyle } from "../styles/cmsStyles";
 
 type ProjectModalProps = {
   project: WorkProject;
@@ -57,14 +58,14 @@ export default function ProjectModal({ project, projects, onClose, onSelect }: P
       <main>
         <section className="px-[var(--space-page)] pb-10 pt-[clamp(4rem,10vw,8rem)]">
           <div className="mb-8 flex items-end justify-between font-mono text-[0.65rem] uppercase tracking-[0.14em]"><span>Selected work</span><span>{String(currentIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
-          <motion.h1 id="project-modal-title" initial={{ opacity: 0, y: reduceMotion ? 0 : 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.7, ease: "easeOut" }} className="text-[clamp(5rem,20vw,18rem)] font-medium leading-[0.72] tracking-[-0.075em]">{project.title}</motion.h1>
-          <p className="mt-10 max-w-3xl text-[clamp(1.4rem,3vw,3rem)] leading-tight tracking-[-0.035em]">{project.subtitle || project.tags.join(" · ")}</p>
+          <motion.h1 id="project-modal-title" initial={{ opacity: 0, y: reduceMotion ? 0 : 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.7, ease: "easeOut" }} className="cms-text-style text-[clamp(5rem,20vw,18rem)] font-medium leading-[0.72] tracking-[-0.075em]" style={textStyle(project.titleStyle)}>{project.title}</motion.h1>
+          <p className="cms-text-style mt-10 max-w-3xl text-[clamp(1.4rem,3vw,3rem)] leading-tight tracking-[-0.035em]" style={textStyle(project.subtitleStyle)}>{project.subtitle || project.tags.join(" · ")}</p>
         </section>
 
-        <img src={project.image.src} alt={project.image.alt} className="min-h-[55vh] w-full object-cover md:min-h-[82vh]" />
+        <img src={project.image.src} alt={project.image.alt} className={`cms-managed-image w-full object-cover ${project.image.display ? '' : 'min-h-[55vh] md:min-h-[82vh]'}`} style={imageStyle(project.image)} />
 
         <section className="grid gap-16 px-[var(--space-page)] py-[var(--space-section)] lg:grid-cols-[1.5fr_0.7fr]">
-          <div><p className="mb-10 font-mono text-xs uppercase tracking-[0.14em]">The project</p><p className="max-w-5xl text-[clamp(1.55rem,3vw,3.2rem)] leading-[1.05] tracking-[-0.04em]">{project.overview || fallbackOverview}</p></div>
+          <div><p className="mb-10 font-mono text-xs uppercase tracking-[0.14em]">The project</p><p className="cms-text-style max-w-5xl text-[clamp(1.55rem,3vw,3.2rem)] leading-[1.05] tracking-[-0.04em]" style={textStyle(project.overviewStyle)}>{project.overview || fallbackOverview}</p></div>
           <div className="grid content-start gap-12 text-sm">
             <dl className="grid gap-5 border-t border-[var(--color-line)] pt-5">
               <div className="grid grid-cols-3 gap-4"><dt className="text-[var(--color-muted)]">Client</dt><dd className="col-span-2">{project.clientName || project.title}</dd></div>
@@ -81,16 +82,16 @@ export default function ProjectModal({ project, projects, onClose, onSelect }: P
             <div className="ml-auto max-w-5xl">
               {story.map((item, index) => item.copy && <div key={item.id} className="border-t border-[var(--color-line)]">
                 <button type="button" onClick={() => setActiveStory(item.id)} aria-expanded={activeStory === item.id} className="flex w-full items-center justify-between py-6 text-left text-[clamp(1.4rem,2.5vw,2.5rem)]"><span><span className="mr-6 font-mono text-xs">0{index + 1}</span>{item.label}</span><span>{activeStory === item.id ? "−" : "+"}</span></button>
-                <AnimatePresence initial={false}>{activeStory === item.id && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.4 }} className="overflow-hidden"><p className="pb-10 text-lg leading-relaxed text-[var(--color-muted)] sm:pl-14">{item.copy}</p></motion.div>}</AnimatePresence>
+                <AnimatePresence initial={false}>{activeStory === item.id && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.4 }} className="overflow-hidden"><p className="cms-text-style pb-10 text-lg leading-relaxed text-[var(--color-muted)] sm:pl-14" style={textStyle(project.storyStyle)}>{item.copy}</p></motion.div>}</AnimatePresence>
               </div>)}
             </div>
           </section>
         )}
 
         <section id="project-gallery" className="px-[var(--space-page)] py-[var(--space-section)]">
-          <div className="mb-16 flex items-end justify-between gap-6"><h2 className="text-[clamp(4rem,13vw,12rem)] font-medium leading-[0.8] tracking-[-0.07em]">A closer look.</h2><span className="shrink-0 font-mono text-xs uppercase tracking-[0.14em]">{String(visibleGallery.length).padStart(2, "0")} images</span></div>
+          <div className="mb-16 flex items-end justify-between gap-6"><h2 className="cms-text-style text-[clamp(4rem,13vw,12rem)] font-medium leading-[0.8] tracking-[-0.07em]" style={textStyle(project.galleryHeadingStyle)}>A closer look.</h2><span className="shrink-0 font-mono text-xs uppercase tracking-[0.14em]">{String(visibleGallery.length).padStart(2, "0")} images</span></div>
           <div className="grid gap-[var(--space-page)] md:grid-cols-2">
-            {visibleGallery.map((image, index) => <motion.button key={`${image.src}-${index}`} type="button" onClick={() => setLightbox(index)} initial={{ opacity: 0, y: reduceMotion ? 0 : 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: reduceMotion ? 0 : 0.55 }} className="group text-left"><div className="overflow-hidden"><img src={image.src} alt={image.alt} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" /></div><div className="mt-3 flex justify-between gap-5 text-xs"><span>{image.alt}</span><span>Enlarge ↗</span></div></motion.button>)}
+            {visibleGallery.map((image, index) => <motion.button key={`${image.src}-${index}`} type="button" onClick={() => setLightbox(index)} initial={{ opacity: 0, y: reduceMotion ? 0 : 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: reduceMotion ? 0 : 0.55 }} className="group text-left"><div className="overflow-hidden"><img src={image.src} alt={image.alt} className="cms-managed-image aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={imageStyle(image)} /></div><div className="mt-3 flex justify-between gap-5 text-xs"><span>{image.caption || image.alt}</span><span>Enlarge ↗</span></div></motion.button>)}
           </div>
         </section>
       </main>

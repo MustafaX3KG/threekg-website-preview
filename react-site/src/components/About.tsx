@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useCms } from "../data/cms";
+import { textStyle } from "../styles/cmsStyles";
 
 const fallbackHeading = "Hello, we are Three Kilograms.";
 
@@ -42,7 +43,8 @@ export default function About() {
               transition: { staggerChildren: reduceMotion ? 0 : 0.08 },
             },
           }}
-          className="flex max-w-[11ch] flex-wrap gap-x-[0.22em] text-[clamp(3rem,7.7vw,7.5rem)] font-medium leading-[0.88] tracking-[-0.055em] md:col-span-9"
+          className="cms-text-style flex max-w-[11ch] flex-wrap gap-x-[0.22em] text-[clamp(3rem,7.7vw,7.5rem)] font-medium leading-[0.88] tracking-[-0.055em] md:col-span-9"
+          style={textStyle(about?.headingStyle)}
         >
           {headingWords.map((word, index) => (
             <motion.span
@@ -76,7 +78,7 @@ export default function About() {
           className="mt-16 grid gap-8 md:col-start-4 md:col-span-9 md:mt-28 md:grid-cols-9"
         >
           <div className="hidden md:col-span-2 md:block" aria-hidden="true" />
-          <div className="flex max-w-[38rem] flex-col gap-7 text-[clamp(1.125rem,1.55vw,1.5rem)] leading-[1.45] md:col-span-7">
+          <div className="cms-text-style flex max-w-[38rem] flex-col gap-7 text-[clamp(1.125rem,1.55vw,1.5rem)] leading-[1.45] md:col-span-7" style={textStyle(about?.bodyStyle)}>
             {paragraphs.map((paragraph) => (
               <motion.p
                 key={paragraph}

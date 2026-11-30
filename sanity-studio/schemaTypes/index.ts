@@ -8,9 +8,13 @@ import {imageWithAlt} from './objects/imageWithAlt'
 import {link} from './objects/link'
 import {contentSection} from './objects/contentSection'
 import {sectionReference} from './objects/sectionReference'
+import {imageDisplay} from './objects/imageDisplay'
+import {textStyle} from './objects/textStyle'
 
 export const schemaTypes = [
   link,
+  imageDisplay,
+  textStyle,
   imageWithAlt,
   sectionReference,
   contentSection,

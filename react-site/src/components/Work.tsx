@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { categoryLabels, workProjects, type WorkCategory, type WorkProject } from "../data/work";
 import ProjectModal from "./ProjectModal";
 import { useCms } from "../data/cms";
+import { imageStyle, textStyle } from "../styles/cmsStyles";
 
 type Filter = "all" | WorkCategory;
 
@@ -23,10 +24,10 @@ export default function Work() {
         id: project.id,
         title: project.title,
         category: project.category as WorkCategory,
-        image: {src: project.coverImage.url, alt: project.coverImage.alt},
+        image: {src: project.coverImage.url, alt: project.coverImage.alt, display: project.coverImage.display},
         logo: project.clientLogo?.url,
         tags: project.tags || [],
-        gallery: (project.gallery || []).map((image) => ({src: image.url, alt: image.alt})),
+        gallery: (project.gallery || []).map((image) => ({src: image.url, alt: image.alt, caption: image.caption, display: image.display})),
         subtitle: project.subtitle,
         overview: project.overview,
         clientName: project.clientName,
@@ -36,6 +37,11 @@ export default function Work() {
         challenge: project.challenge,
         solution: project.solution,
         impact: project.impact,
+        titleStyle: project.titleStyle,
+        subtitleStyle: project.subtitleStyle,
+        overviewStyle: project.overviewStyle,
+        storyStyle: project.storyStyle,
+        galleryHeadingStyle: project.galleryHeadingStyle,
       }))
     : workProjects, [cms?.projects]);
 
@@ -79,7 +85,7 @@ export default function Work() {
     >
       <div className="mb-12 grid gap-8 md:grid-cols-12 md:items-end">
         <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Portfolio / 2026</p>
-        <h2 className="max-w-[8ch] text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9">
+        <h2 className="cms-text-style max-w-[8ch] text-[clamp(4rem,11vw,10rem)] font-medium leading-[0.82] tracking-[-0.065em] md:col-span-9" style={textStyle(cms?.homepage?.selectedWorkHeadingStyle)}>
           {cms?.homepage?.selectedWorkHeading || "Selected work."}
         </h2>
       </div>
@@ -140,7 +146,8 @@ export default function Work() {
                 transition={{ duration: 0.45, ease: "easeOut" }}
                 src={project.image.src}
                 alt={project.image.alt}
-                className="absolute inset-0 h-full w-full object-cover"
+                style={imageStyle(project.image)}
+                className="cms-managed-image absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--color-inverse-background) 82%, transparent), transparent 68%)" }} />
               <div className="absolute inset-0 flex flex-col justify-between p-6" style={{ color: "var(--color-inverse-foreground)" }}>
