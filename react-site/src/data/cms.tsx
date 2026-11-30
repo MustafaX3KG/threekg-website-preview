@@ -27,9 +27,33 @@ export type CmsClientSector = {
   clients: {name: string; logo: CmsImage; website?: string}[]
 }
 export type CmsTeamMember = {name: string; specialty: string; order: number; photo?: CmsImage; bio?: string}
+export type CmsSectionReference = {
+  _key: string
+  _type: 'sectionReference'
+  sectionType: 'hero' | 'about' | 'disciplines' | 'work' | 'clients' | 'team'
+  hidden?: boolean
+}
+export type CmsContentSection = {
+  _key: string
+  _type: 'contentSection'
+  internalTitle: string
+  hidden?: boolean
+  anchorId?: string
+  theme?: 'light' | 'gray' | 'dark'
+  layout?: 'stacked' | 'split' | 'media'
+  label?: string
+  heading?: string
+  paragraphs?: string[]
+  image?: CmsImage
+  videoUrl?: string
+  videoPoster?: CmsImage
+  cta?: CmsLink
+}
+export type CmsPageSection = CmsSectionReference | CmsContentSection
 
 export type CmsContent = {
   homepage?: {
+    sections?: CmsPageSection[]
     heroSlides?: CmsHeroSlide[]
     about?: {label?: string; heading?: string; italicWord?: string; paragraphs?: string[]; link?: CmsLink}
     disciplinesHeading?: string
@@ -60,6 +84,17 @@ const dataset = import.meta.env.VITE_SANITY_DATASET || 'production'
 const apiVersion = '2026-11-29'
 const query = `{
   "homepage": *[_id == "homepage"][0]{
+    "sections": sections[]{
+      _key, _type, hidden,
+      _type == "sectionReference" => {sectionType},
+      _type == "contentSection" => {
+        internalTitle, "anchorId": anchorId.current, theme, layout, label, heading, paragraphs,
+        "image": image{alt, caption, "url": asset->url},
+        "videoUrl": video.asset->url,
+        "videoPoster": videoPoster{alt, caption, "url": asset->url},
+        cta
+      }
+    },
     "heroSlides": heroSlides[]{heading, "videoUrl": video.asset->url, "poster": poster{alt, caption, "url": asset->url}, primaryLink, secondaryLink},
     about, disciplinesHeading, selectedWorkHeading, clientsHeading, teamHeading,
     "teamPhoto": teamPhoto{alt, caption, "url": asset->url}

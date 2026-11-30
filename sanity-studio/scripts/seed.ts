@@ -87,6 +87,12 @@ async function seedHomepage() {
     _id: 'homepage',
     _type: 'homepage',
     internalTitle: '3KG Homepage',
+    sections: ['hero', 'about', 'disciplines', 'work', 'clients'].map((sectionType) => ({
+      _key: sectionType,
+      _type: 'sectionReference',
+      sectionType,
+      hidden: false,
+    })),
     heroSlides: [
       {
         _key: 'strategy-first',

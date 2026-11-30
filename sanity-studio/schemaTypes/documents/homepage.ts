@@ -7,6 +7,17 @@ export const homepage = defineType({
   fields: [
     defineField({name: 'internalTitle', title: 'Internal title', type: 'string', initialValue: '3KG Homepage', readOnly: true}),
     defineField({
+      name: 'sections',
+      title: 'Page sections',
+      description: 'Drag to reorder. Add an existing section or create a new custom content section.',
+      type: 'array',
+      of: [
+        defineArrayMember({type: 'sectionReference'}),
+        defineArrayMember({type: 'contentSection'}),
+      ],
+      validation: (rule) => rule.required().min(1),
+    }),
+    defineField({
       name: 'heroSlides',
       title: 'Hero slides',
       type: 'array',
