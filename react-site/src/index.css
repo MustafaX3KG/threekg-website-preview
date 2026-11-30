@@ -18,64 +18,64 @@ body {
 }
 
 .cms-text-style {
-  font-size: var(--cms-text-size-mobile, inherit);
+  font-size: var(--cms-text-size-mobile);
 }
 
 .cms-site-root {
-  font-family: var(--cms-body-font, var(--font-sans));
-  font-size: var(--cms-body-size-mobile, inherit);
-  color: var(--cms-body-color, inherit);
-  font-weight: var(--cms-body-weight, inherit);
-  text-align: var(--cms-body-alignment, inherit);
+  font-family: var(--cms-body-font);
+  font-size: var(--cms-body-size-mobile);
+  color: var(--cms-body-color);
+  font-weight: var(--cms-body-weight);
+  text-align: var(--cms-body-alignment);
 }
 
 .cms-site-root h1:not(.cms-text-style),
 .cms-site-root h2:not(.cms-text-style),
 .cms-site-root h3:not(.cms-text-style) {
-  font-family: var(--cms-heading-font, inherit);
-  font-size: var(--cms-heading-size-mobile, inherit);
-  color: var(--cms-heading-color, inherit);
-  font-weight: var(--cms-heading-weight, inherit);
-  text-align: var(--cms-heading-alignment, inherit);
+  font-family: var(--cms-heading-font);
+  font-size: var(--cms-heading-size-mobile);
+  color: var(--cms-heading-color);
+  font-weight: var(--cms-heading-weight);
+  text-align: var(--cms-heading-alignment);
 }
 
 .cms-site-root .font-mono:not(.cms-text-style) {
-  font-family: var(--cms-label-font, var(--font-mono));
-  font-size: var(--cms-label-size-mobile, inherit);
-  color: var(--cms-label-color, inherit);
-  font-weight: var(--cms-label-weight, inherit);
-  text-align: var(--cms-label-alignment, inherit);
+  font-family: var(--cms-label-font);
+  font-size: var(--cms-label-size-mobile);
+  color: var(--cms-label-color);
+  font-weight: var(--cms-label-weight);
+  text-align: var(--cms-label-alignment);
 }
 
 .cms-managed-image {
   display: block;
-  width: var(--cms-image-width-mobile, 100%);
-  height: var(--cms-image-height-mobile, auto);
+  width: var(--cms-image-width-mobile);
+  height: var(--cms-image-height-mobile);
   max-width: 100%;
 }
 
 @media (min-width: 48rem) {
   .cms-text-style {
-    font-size: var(--cms-text-size-desktop, inherit);
+    font-size: var(--cms-text-size-desktop, var(--cms-text-size-mobile));
   }
 
   .cms-managed-image {
-    width: var(--cms-image-width-desktop, 100%);
-    height: var(--cms-image-height-desktop, auto);
+    width: var(--cms-image-width-desktop, var(--cms-image-width-mobile));
+    height: var(--cms-image-height-desktop, var(--cms-image-height-mobile));
   }
 
   .cms-site-root {
-    font-size: var(--cms-body-size-desktop, var(--cms-body-size-mobile, inherit));
+    font-size: var(--cms-body-size-desktop, var(--cms-body-size-mobile));
   }
 
   .cms-site-root h1:not(.cms-text-style),
   .cms-site-root h2:not(.cms-text-style),
   .cms-site-root h3:not(.cms-text-style) {
-    font-size: var(--cms-heading-size-desktop, var(--cms-heading-size-mobile, inherit));
+    font-size: var(--cms-heading-size-desktop, var(--cms-heading-size-mobile));
   }
 
   .cms-site-root .font-mono:not(.cms-text-style) {
-    font-size: var(--cms-label-size-desktop, var(--cms-label-size-mobile, inherit));
+    font-size: var(--cms-label-size-desktop, var(--cms-label-size-mobile));
   }
 }
 
