@@ -169,6 +169,15 @@ async function seedProjects() {
       coverImage: await image(project.image.src, project.image.alt),
       ...(project.logo ? {clientLogo: await image(project.logo, `${project.title} logo`)} : {}),
       tags: [...project.tags],
+      subtitle: project.subtitle,
+      overview: project.overview,
+      clientName: project.clientName,
+      year: project.year,
+      market: project.market,
+      scope: project.scope,
+      challenge: project.challenge,
+      solution: project.solution,
+      impact: project.impact,
       gallery,
     })
     console.log(`Created project ${project.title}`)

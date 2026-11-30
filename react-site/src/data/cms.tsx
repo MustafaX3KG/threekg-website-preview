@@ -20,6 +20,15 @@ export type CmsProject = {
   clientLogo?: CmsImage
   tags: string[]
   gallery: CmsImage[]
+  subtitle?: string
+  overview?: string
+  clientName?: string
+  year?: string
+  market?: string
+  scope?: string[]
+  challenge?: string
+  solution?: string
+  impact?: string
 }
 export type CmsClientSector = {
   name: string
@@ -105,7 +114,7 @@ const query = `{
   },
   "disciplines": *[_type == "discipline"] | order(order asc){name, category, order, services},
   "projects": *[_type == "project"] | order(order asc){
-    "id": slug.current, title, category, featured, order,
+    "id": slug.current, title, category, featured, order, subtitle, overview, clientName, year, market, scope, challenge, solution, impact,
     "coverImage": coverImage{alt, caption, "url": asset->url},
     "clientLogo": clientLogo{alt, "url": asset->url}, tags,
     "gallery": gallery[]{alt, caption, "url": asset->url}

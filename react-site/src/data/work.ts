@@ -20,6 +20,15 @@ export type WorkProject = {
   logo?: string;
   tags: string[];
   gallery: WorkImage[];
+  subtitle?: string;
+  overview?: string;
+  clientName?: string;
+  year?: string;
+  market?: string;
+  scope?: string[];
+  challenge?: string;
+  solution?: string;
+  impact?: string;
 };
 
 export const categoryLabels: Record<WorkCategory, string> = {
@@ -40,10 +49,22 @@ export const workProjects: WorkProject[] = [
     image: { src: "assets/profile/srnty-goldenhour.webp", alt: "SRNTY Hotels, golden-hour hero" },
     logo: "assets/clients/library-srnty-hotels.svg",
     tags: ["Brand strategy", "Brand architecture", "Naming"],
+    subtitle: "Hospitality Brand Transformation and Architecture",
+    overview: "Serenity Hotels evolved into SRNTY through a complete hospitality brand transformation built around a quieter, more contemporary proposition: calm as a form of luxury. We at 3KG developed the strategic repositioning, business and brand architecture, SRNTY name evolution, portfolio naming system, verbal and visual identity, and a scalable framework connecting the group, destinations, properties and future ventures. We then translated the brand across content, film, digital communication, hotel applications, environments and the guest experience.",
+    clientName: "Serenity Hospitality Group",
+    year: "2025 – ongoing",
+    market: "Makadi · Sahl Hasheesh · Marsa Alam",
+    scope: ["Brand strategy", "Brand architecture", "Naming", "Verbal identity", "Visual identity", "Content", "Film", "Digital communication", "Website", "Environmental branding"],
+    challenge: "Serenity Hospitality Group was preparing to expand across Makadi, Sahl Hasheesh – Red Sea and Marsa Alam – Red Sea, but its portfolio had grown without a clear hierarchy between the corporate group, consumer brand, destinations and individual properties. The greatest complexity was in Makadi, where three legacy hotel names and products needed to be reorganised into a clearer two-property structure under one destination brand. At the same time, the architecture needed to work for both multi-hotel and single-hotel destinations, resolve confusion created by the existing property names, preserve Serenity’s recognition and support future hotels, residential developments and lifestyle extensions. The challenge was not simply to redesign Serenity, but to replace a fragmented naming structure with a clear, scalable hospitality architecture that could unify the existing business without limiting its future growth.",
+    solution: "We at 3KG began by separating the corporate and consumer-facing roles within the business. Serenity Hospitality Group remained the parent company, while SRNTY was established as its dedicated hospitality brand, distinct from the group’s other ventures. We then created a scalable hierarchy connecting the SRNTY masterbrand to its destinations, individual properties and future extensions. Within Makadi, the legacy portfolio was reorganised under SRNTY Makadi and resolved into two clearer property brands: SRNTY Sea Reef Makadi and SRNTY Sun Ray Makadi. Single-property destinations followed a simpler structure through SRNTY Sahl Hasheesh – Red Sea and SRNTY Marsa Alam – Red Sea, while Homes by SRNTY created a repeatable naming route for future residential expansion. This architecture formed the foundation for the SRNTY positioning, name evolution, verbal and visual identity, and its activation across content, film, digital communication, hotel applications, environments and guest touchpoints. Every expression reinforced the relationship between the group, hospitality brand, destination and property, creating one coherent system for the existing portfolio and future growth.",
+    impact: "Through this work, we at 3KG gave Serenity Hospitality Group a clear structure for managing, communicating and expanding its hospitality portfolio. SRNTY now functions as the recognisable consumer-facing brand, while Serenity Hospitality Group retains its corporate role and legacy without competing with the hotel identity. The Makadi portfolio is organised into a clearer two-property system under a shared destination brand, while Sahl Hasheesh and Marsa Alam follow a consistent naming logic. The same architecture can accommodate future hotels, destinations and Homes by SRNTY developments without reinventing the brand structure each time. Beyond naming, the transformation created a shared foundation for identity, communication and the guest experience. This allows SRNTY to remain coherent across properties and touchpoints while giving the business the flexibility to expand into new hospitality and residential opportunities.",
     gallery: [
       { src: "assets/profile/srnty-goldenhour.webp", alt: "SRNTY Hotels, golden-hour hero" },
       { src: "assets/profile/srnty-p25.webp", alt: "SRNTY brand hierarchy, Brand Story page 25" },
       { src: "assets/profile/srnty-trifold.webp", alt: "SRNTY Hotels trifold" },
+      { src: "assets/portfolio-refresh/srnty-1gSmVjQV.webp", alt: "SRNTY visual direction and look and feel" },
+      { src: "assets/portfolio-refresh/srnty-1gunSV81.webp", alt: "SRNTY hospitality brand book presentation" },
+      { src: "assets/portfolio-refresh/srnty-1SnzxKsj.webp", alt: "SRNTY website and editorial presentation" },
     ],
   },
   {

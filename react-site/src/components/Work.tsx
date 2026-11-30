@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { categoryLabels, workProjects, type WorkCategory, type WorkProject } from "../data/work";
 import ProjectModal from "./ProjectModal";
@@ -27,6 +27,15 @@ export default function Work() {
         logo: project.clientLogo?.url,
         tags: project.tags || [],
         gallery: (project.gallery || []).map((image) => ({src: image.url, alt: image.alt})),
+        subtitle: project.subtitle,
+        overview: project.overview,
+        clientName: project.clientName,
+        year: project.year,
+        market: project.market,
+        scope: project.scope,
+        challenge: project.challenge,
+        solution: project.solution,
+        impact: project.impact,
       }))
     : workProjects, [cms?.projects]);
 
@@ -35,6 +44,28 @@ export default function Work() {
     [filter, allProjects],
   );
   const visibleProjects = showAll || filter !== "all" ? filteredProjects : filteredProjects.slice(0, 6);
+
+  const openProject = (project: WorkProject) => {
+    setSelectedProject(project);
+    window.history.replaceState(null, "", `#project-${project.id}`);
+  };
+
+  const closeProject = () => {
+    setSelectedProject(null);
+    window.history.replaceState(null, "", "#work");
+  };
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const id = window.location.hash.match(/^#project-(.+)$/)?.[1];
+      if (!id) return;
+      const project = allProjects.find((item) => item.id === id);
+      if (project) setSelectedProject(project);
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [allProjects]);
 
   return (
     <section
@@ -96,11 +127,11 @@ export default function Work() {
               tabIndex={0}
               aria-label={`Open ${project.title} project`}
               className="group relative aspect-[4/5] cursor-pointer overflow-hidden"
-              onClick={() => setSelectedProject(project)}
+              onClick={() => openProject(project)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  setSelectedProject(project);
+                  openProject(project);
                 }
               }}
             >
@@ -142,8 +173,8 @@ export default function Work() {
           <ProjectModal
             project={selectedProject}
             projects={filteredProjects}
-            onClose={() => setSelectedProject(null)}
-            onSelect={setSelectedProject}
+            onClose={closeProject}
+            onSelect={openProject}
           />
         )}
       </AnimatePresence>
