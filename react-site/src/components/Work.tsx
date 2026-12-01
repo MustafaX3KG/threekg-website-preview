@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { categoryLabels, workProjects, type WorkCategory, type WorkProject } from "../data/work";
+import { categoryIconPaths, categoryLabels, workProjects, type WorkCategory, type WorkProject } from "../data/work";
 import ProjectModal from "./ProjectModal";
 import { useCms } from "../data/cms";
 import { imageSizeClass, imageStyle, textSizeClass, textStyle } from "../styles/cmsStyles";
@@ -11,6 +11,32 @@ const filters: { id: Filter; label: string }[] = [
   { id: "all", label: "All work" },
   ...Object.entries(categoryLabels).map(([id, label]) => ({ id: id as WorkCategory, label })),
 ];
+
+function ProjectLogo({ project }: { project: WorkProject }) {
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  const bundledLogo = workProjects.find((item) => item.id === project.id)?.logo;
+  const source = [project.logo, bundledLogo].find(
+    (candidate) => candidate && !failedSources.includes(candidate),
+  );
+
+  return (
+    <div
+      className="flex h-12 w-32 items-center justify-center p-2"
+      style={{ backgroundColor: "var(--color-background)", color: "var(--color-foreground)" }}
+    >
+      {source ? (
+        <img
+          src={source}
+          alt={`${project.clientName || project.title} logo`}
+          className="h-full w-full object-contain"
+          onError={() => setFailedSources((previous) => [...previous, source])}
+        />
+      ) : (
+        <span className="text-center text-xs font-medium leading-tight">{project.clientName || project.title}</span>
+      )}
+    </div>
+  );
+}
 
 export default function Work() {
   const cms = useCms();
@@ -90,7 +116,7 @@ export default function Work() {
         </h2>
       </div>
 
-      <div className="mb-10 flex gap-7 overflow-x-auto border-y border-[var(--color-line)] py-5" role="group" aria-label="Filter projects">
+      <div className="mb-10 flex items-center gap-6 overflow-x-auto py-2" role="group" aria-label="Filter projects">
         {filters.map((item) => {
           const count = item.id === "all" ? allProjects.length : allProjects.filter((project) => project.category === item.id).length;
           return (
@@ -102,13 +128,20 @@ export default function Work() {
                 setFilter(item.id);
                 setShowAll(item.id !== "all");
               }}
-              className="relative shrink-0 pb-1 text-sm"
+              className="relative flex min-h-11 shrink-0 items-center gap-2 pb-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-foreground)]"
+              style={{ color: filter === item.id ? "var(--color-foreground)" : "var(--color-muted)" }}
             >
-              {item.label} <sup>{count}</sup>
+              {item.id !== "all" && (
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.25">
+                  <path d={categoryIconPaths[item.id]} />
+                </svg>
+              )}
+              <span>{item.label}</span>
+              <sup className="relative -top-1 ml-0.5 text-[0.6rem] leading-none" style={{ color: "var(--color-foreground)" }}>{count}</sup>
               {filter === item.id && (
                 <motion.span
                   layoutId="active-work-filter"
-                  className="absolute inset-x-0 -bottom-px h-px bg-[var(--color-foreground)]"
+                  className="absolute inset-x-0 bottom-0 h-px bg-[var(--color-foreground)]"
                   transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }}
                 />
               )}
@@ -151,7 +184,7 @@ export default function Work() {
               />
               <div className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--color-inverse-background) 82%, transparent), transparent 68%)" }} />
               <div className="absolute inset-0 flex flex-col justify-between p-6" style={{ color: "var(--color-inverse-foreground)" }}>
-                {project.logo ? <img src={project.logo} alt="" className="h-10 w-28 object-contain object-left brightness-0 invert" /> : <span />}
+                <ProjectLogo project={project} />
                 <div>
                   <p className="mb-2 font-mono text-xs uppercase tracking-widest">{categoryLabels[project.category]}</p>
                   <h3 className="text-[clamp(2rem,3vw,3rem)] leading-none tracking-[-0.045em]">{project.title}</h3>

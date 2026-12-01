@@ -67,6 +67,16 @@ export const categoryLabels: Record<WorkCategory, string> = {
   "selected-work": "Selected Work",
 };
 
+export const categoryIconPaths: Record<WorkCategory, string> = {
+  brand: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0",
+  design: "M12 2v20M2 12h20",
+  campaigns: "M12 2v20M2 12h20M5 5l14 14M5 19 19 5",
+  production: "m5 2 17 10L5 22Z",
+  tech: "M3 3h18v18H3Z",
+  xperience: "m3 3 18 18M3 21 21 3",
+  "selected-work": "m12 2 9 5v10l-9 5-9-5V7Z",
+};
+
 export const workProjects: WorkProject[] = [
   {
     id: "srnty",
