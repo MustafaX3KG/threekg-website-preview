@@ -1,58 +1,74 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-
-const SESSION_KEY = "3kg-loader-shown-v3";
 
 export default function Loader() {
   const reduceMotion = useReducedMotion();
-  const [mounted, setMounted] = useState(
-    () => sessionStorage.getItem(SESSION_KEY) !== "true",
-  );
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [mounted, setMounted] = useState(true);
   const [visible, setVisible] = useState(true);
+  const [skippable, setSkippable] = useState(false);
 
   useEffect(() => {
     if (!mounted) return;
 
-    sessionStorage.setItem(SESSION_KEY, "true");
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
+    const finish = () => setVisible(false);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") finish();
     };
-  }, [mounted]);
+
+    window.addEventListener("keydown", onKeyDown);
+
+    const video = videoRef.current;
+    if (video && !reduceMotion) {
+      video.playbackRate = 2;
+      void video.play().catch(() => undefined);
+    }
+
+    const safetyTimer = window.setTimeout(finish, reduceMotion ? 0 : 2200);
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      video?.pause();
+    };
+  }, [mounted, reduceMotion]);
 
   if (!mounted) return null;
 
   return (
     <motion.div
-      aria-label="Loading 3KG website"
+      aria-hidden="true"
       initial={{ opacity: 1 }}
       animate={{ opacity: visible ? 1 : 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.45 }}
+      transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
       onAnimationComplete={() => {
         if (!visible) setMounted(false);
       }}
-      onClick={() => setVisible(false)}
-      className="fixed inset-0 z-50 grid cursor-pointer place-items-center overflow-hidden"
-      style={{
-        backgroundColor: "var(--color-loader-background)",
-        color: "var(--color-foreground)",
-        fontFamily: "var(--font-sans)",
-      }}
+      onPointerDown={() => setVisible(false)}
+      className="fixed inset-0 z-[200] flex cursor-pointer flex-col items-center justify-center gap-[1.4rem] overflow-hidden bg-[var(--color-background)]"
     >
       <video
-        className="h-auto w-[min(64vw,24rem)] object-contain sm:w-[min(48vw,28rem)]"
+        ref={videoRef}
+        className="aspect-square w-[clamp(13rem,38vmin,26rem)] bg-transparent object-contain mix-blend-multiply"
         muted
         autoPlay
         playsInline
+        src="assets/brand/motion/loader.mp4"
+        onPlaying={() => setSkippable(true)}
         onEnded={() => setVisible(false)}
+        onError={() => setVisible(false)}
+      />
+      <span
+        className="font-mono text-xs uppercase tracking-widest text-[var(--color-muted)] transition-opacity duration-400"
+        style={{ opacity: skippable ? 0.8 : 0 }}
       >
-        <source src="assets/brand/motion/loader-transparent.webm" type="video/webm" />
-      </video>
-      <span className="absolute bottom-[var(--space-page)] text-xs uppercase tracking-widest">
         click to skip
       </span>
     </motion.div>
   );
 }
+
