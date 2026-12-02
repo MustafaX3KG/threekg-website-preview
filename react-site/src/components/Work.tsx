@@ -12,6 +12,8 @@ const filters: { id: Filter; label: string }[] = [
   ...Object.entries(categoryLabels).map(([id, label]) => ({ id: id as WorkCategory, label })),
 ];
 
+const allWorkIconPath = "M4 5h16M7 12h10M10 19h4";
+
 function ProjectLogo({ project }: { project: WorkProject }) {
   const [failedSources, setFailedSources] = useState<string[]>([]);
   const bundledLogo = workProjects.find((item) => item.id === project.id)?.logo;
@@ -116,7 +118,7 @@ export default function Work() {
         </h2>
       </div>
 
-      <div className="mb-10 flex items-center gap-6 overflow-x-auto py-2" role="group" aria-label="Filter projects">
+      <div className="mb-10 flex items-center gap-2 overflow-x-auto py-2" role="group" aria-label="Filter projects">
         {filters.map((item) => {
           const count = item.id === "all" ? allProjects.length : allProjects.filter((project) => project.category === item.id).length;
           return (
@@ -128,23 +130,19 @@ export default function Work() {
                 setFilter(item.id);
                 setShowAll(item.id !== "all");
               }}
-              className="relative flex min-h-11 shrink-0 items-center gap-2 pb-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-foreground)]"
-              style={{ color: filter === item.id ? "var(--color-foreground)" : "var(--color-muted)" }}
+              className="flex min-h-9 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-foreground)]"
+              style={{
+                color: "var(--color-foreground)",
+                backgroundColor: filter === item.id
+                  ? "color-mix(in srgb, var(--color-foreground) 12%, var(--color-background))"
+                  : "color-mix(in srgb, var(--color-foreground) 6%, var(--color-background))",
+              }}
             >
-              {item.id !== "all" && (
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.25">
-                  <path d={categoryIconPaths[item.id]} />
-                </svg>
-              )}
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.25">
+                <path d={item.id === "all" ? allWorkIconPath : categoryIconPaths[item.id]} />
+              </svg>
               <span>{item.label}</span>
               <sup className="relative -top-1 ml-0.5 text-[0.6rem] leading-none" style={{ color: "var(--color-foreground)" }}>{count}</sup>
-              {filter === item.id && (
-                <motion.span
-                  layoutId="active-work-filter"
-                  className="absolute inset-x-0 bottom-0 h-px bg-[var(--color-foreground)]"
-                  transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }}
-                />
-              )}
             </button>
           );
         })}
@@ -221,3 +219,4 @@ export default function Work() {
     </section>
   );
 }
+

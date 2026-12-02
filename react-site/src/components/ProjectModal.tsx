@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { categoryLabels, type WorkProject } from "../data/work";
+import { categoryIconPaths, categoryLabels, type WorkProject } from "../data/work";
 import { imageSizeClass, imageStyle, textSizeClass, textStyle } from "../styles/cmsStyles";
 
 type ProjectModalProps = {
@@ -72,7 +72,23 @@ export default function ProjectModal({ project, projects, onClose, onSelect }: P
               <div className="grid grid-cols-3 gap-4"><dt className="text-[var(--color-muted)]">Year</dt><dd className="col-span-2">{project.year || "Selected work"}</dd></div>
               {project.market && <div className="grid grid-cols-3 gap-4"><dt className="text-[var(--color-muted)]">Market</dt><dd className="col-span-2">{project.market}</dd></div>}
             </dl>
-            <div><p className="mb-5 border-t border-[var(--color-line)] pt-5 text-[var(--color-muted)]">What we did</p><ul className="grid gap-2">{(project.scope?.length ? project.scope : project.tags).map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div>
+              <p className="mb-5 border-t border-[var(--color-line)] pt-5 text-[var(--color-muted)]">What we did</p>
+              <ul className="flex flex-wrap gap-2">
+                {(project.scope?.length ? project.scope : project.tags).map((item) => (
+                  <li
+                    key={item}
+                    className="flex min-h-8 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs"
+                    style={{ backgroundColor: "color-mix(in srgb, var(--color-foreground) 6%, var(--color-background))" }}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.25">
+                      <path d={categoryIconPaths[project.category]} />
+                    </svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -105,3 +121,4 @@ export default function ProjectModal({ project, projects, onClose, onSelect }: P
     </motion.div>
   );
 }
+
