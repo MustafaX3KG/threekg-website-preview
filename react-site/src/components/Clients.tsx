@@ -92,6 +92,68 @@ export default function Clients() {
           </section>
         ))}
       </div>
+
+      <section
+        aria-labelledby="clients-by-sector-heading"
+        className="border-t border-[var(--color-line)] pt-[var(--space-section)]"
+      >
+        <div className="mb-12 grid gap-6 md:grid-cols-12 md:items-end">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] md:col-span-3">Client directory</p>
+          <h2
+            id="clients-by-sector-heading"
+            className="text-[clamp(2.5rem,6vw,5.5rem)] font-medium leading-[0.9] tracking-[-0.055em] md:col-span-9"
+          >
+            Organized by sector.
+          </h2>
+        </div>
+
+        <div className="grid gap-x-10 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
+          {sectors.map((group) => (
+            <article key={`directory-${group.sector}`} className="min-w-0">
+              <h3 className="mb-8 max-w-[14ch] text-[clamp(1.75rem,2.6vw,2.75rem)] leading-[1.05] tracking-[-0.045em]">
+                {group.sector}
+              </h3>
+
+              <motion.ul
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.15 }}
+                variants={{
+                  hidden: {},
+                  visible: { transition: { staggerChildren: reduceMotion ? 0 : 0.035 } },
+                }}
+                className="grid grid-cols-2 gap-x-7 gap-y-9"
+              >
+                {group.clients.map((client, clientIndex) => (
+                  <motion.li
+                    key={`directory-${group.sector}-${client.name}`}
+                    variants={{
+                      hidden: { opacity: 0, y: reduceMotion ? 0 : 10 },
+                      visible: { opacity: 1, y: 0 },
+                    }}
+                    transition={{ duration: reduceMotion ? 0 : 0.3 }}
+                    className="flex min-h-20 items-center justify-center"
+                    style={{
+                      backgroundColor: clientIndex === 0
+                        ? "color-mix(in srgb, var(--color-foreground) 4%, transparent)"
+                        : "transparent",
+                    }}
+                  >
+                    <img
+                      src={client.logo}
+                      alt={`${client.name} logo`}
+                      className={`${imageSizeClass(client.image)} max-h-12 w-full max-w-32 object-contain`}
+                      style={{ ...(client.image ? imageStyle(client.image) : {}), filter: "grayscale(1)" }}
+                      loading="lazy"
+                    />
+                  </motion.li>
+                ))}
+              </motion.ul>
+            </article>
+          ))}
+        </div>
+      </section>
     </section>
   );
 }
+
