@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const SESSION_KEY = "3kg-loader-shown-v4";
+const SESSION_KEY = "3kg-loader-shown-v5";
 
 export default function Loader() {
   const reduceMotion = useReducedMotion();
@@ -48,7 +48,7 @@ export default function Loader() {
         if (!visible) setMounted(false);
       }}
       onClick={dismiss}
-      className="fixed inset-0 z-50 grid cursor-pointer place-items-center overflow-hidden"
+      className="fixed inset-0 z-[9999] grid cursor-pointer place-items-center overflow-hidden"
       style={{
         backgroundColor: "var(--color-loader-background)",
         color: "var(--color-foreground)",
