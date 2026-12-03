@@ -24,13 +24,18 @@ function ProjectLogo({ project }: { project: WorkProject }) {
   return (
     <div
       className="flex h-12 w-32 items-center justify-center p-2"
-      style={{ backgroundColor: "var(--color-background)", color: "var(--color-foreground)" }}
+      style={{ backgroundColor: "transparent", color: "var(--color-inverse-foreground)" }}
     >
       {source ? (
         <img
           src={source}
           alt={`${project.clientName || project.title} logo`}
           className="h-full w-full object-contain"
+          style={{
+            filter: "grayscale(1) invert(1) contrast(2)",
+            mixBlendMode: "screen",
+            opacity: 0.9,
+          }}
           onError={() => setFailedSources((previous) => [...previous, source])}
         />
       ) : (
