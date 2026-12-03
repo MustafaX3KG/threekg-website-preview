@@ -53,7 +53,7 @@ export default function Clients() {
             transition: { staggerChildren: reduceMotion ? 0 : 0.03 },
           },
         }}
-        className="grid grid-cols-2 gap-x-8 gap-y-16 sm:grid-cols-3 md:gap-x-12 md:gap-y-20 lg:grid-cols-5 xl:grid-cols-6"
+        className="grid grid-cols-2 gap-x-8 gap-y-16 sm:grid-cols-3 md:gap-x-12 md:gap-y-20 lg:grid-cols-6"
       >
         {clients.map((client) => (
           <motion.li
