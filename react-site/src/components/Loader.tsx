@@ -1,19 +1,33 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const SESSION_KEY = "3kg-loader-shown-v3";
+const SESSION_KEY = "3kg-loader-shown-v4";
 
 export default function Loader() {
   const reduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(
-    () => sessionStorage.getItem(SESSION_KEY) !== "true",
+    () => {
+      try {
+        return sessionStorage.getItem(SESSION_KEY) !== "true";
+      } catch {
+        return true;
+      }
+    },
   );
   const [visible, setVisible] = useState(true);
+
+  const dismiss = () => {
+    try {
+      sessionStorage.setItem(SESSION_KEY, "true");
+    } catch {
+      // The loader can still close when storage is unavailable.
+    }
+    setVisible(false);
+  };
 
   useEffect(() => {
     if (!mounted) return;
 
-    sessionStorage.setItem(SESSION_KEY, "true");
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -33,7 +47,7 @@ export default function Loader() {
       onAnimationComplete={() => {
         if (!visible) setMounted(false);
       }}
-      onClick={() => setVisible(false)}
+      onClick={dismiss}
       className="fixed inset-0 z-50 grid cursor-pointer place-items-center overflow-hidden"
       style={{
         backgroundColor: "var(--color-loader-background)",
@@ -46,9 +60,10 @@ export default function Loader() {
         muted
         autoPlay
         playsInline
-        onEnded={() => setVisible(false)}
+        onEnded={dismiss}
       >
-        <source src="assets/brand/motion/loader-transparent.webm" type="video/webm" />
+        <source src="./assets/brand/motion/loader-transparent.webm" type="video/webm" />
+        <source src="./assets/brand/motion/loader.mp4" type="video/mp4" />
       </video>
       <span className="absolute bottom-[var(--space-page)] text-xs uppercase tracking-widest">
         click to skip
