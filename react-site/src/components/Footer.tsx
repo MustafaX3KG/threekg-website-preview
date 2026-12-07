@@ -25,6 +25,7 @@ export default function Footer() {
         backgroundColor: "var(--color-inverse-background)",
         color: "var(--color-inverse-foreground)",
         fontFamily: "var(--font-sans)",
+        isolation: "isolate",
       }}
     >
       <LaserCatPlayground hostRef={footerRef} reduced={!!reduceMotion} />
