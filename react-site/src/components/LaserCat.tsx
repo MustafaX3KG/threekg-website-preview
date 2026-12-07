@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "meshoptimizer";
 
 /**
  * Interactive footer cat.
@@ -56,6 +57,7 @@ interface CatRig {
 
 async function buildCat(root: THREE.Group, body: THREE.Group, modelPivot: THREE.Group): Promise<void> {
   const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder); // model is gltfpack -cc compressed
   const gltf = await loader.loadAsync(MODEL_URL);
   const model = gltf.scene;
   normalizeModel(model);
