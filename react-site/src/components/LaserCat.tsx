@@ -1,176 +1,86 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 /**
  * Interactive footer cat.
  * - Vanilla three.js scene layered under footer content (canvas z-index: -10,
  *   its parent creates a stacking context so it paints above the footer
  *   background but below the text/links).
+ * - Cat comes from public/assets/models/cat.glb (Tripo model, yarn ball
+ *   stripped). No skeletal rig: the whole model moves/turns as one, with a
+ *   gentle whole-body bob and squash for liveliness.
  * - Pointer over the footer becomes a red laser dot mapped onto the cat's
  *   ground plane; the cat chases, crouches and pounces.
- * - Idle behaviour: grooming (lick paw, face wipe), blinking, tail sway.
+ * - Idle behaviour: grooming-ish sway; tail sway approximated with a gentle
+ *   whole-body wiggle.
  * - Reduced motion: static cat, no loop, normal cursor.
  */
 
-// palette (matches footer inverse background + --color-accent laser)
-const FUR_W = 0xf3efe6;
-const FUR_B = 0x232323;
-const SKIN = 0xf0a3a3;
-const EYE = 0x9cc069;
-
 type Mode = "settle" | "chase" | "crouch" | "pounce" | "bat" | "paw" | "groom";
+
+const MODEL_URL = "assets/models/cat.glb";
+
+/**
+ * Orientation/units clean-up for the Tripo mesh: normalize scale, stand it on
+ * y=0, face +z (toward camera). Model bbox (pre-strip): 0.33 x 0.98 x 0.47 —
+ * an upright cat standing on hind legs, so we lay it forward slightly and
+ * treat Y-up.
+ */
+function normalizeModel(scene: THREE.Object3D) {
+  const box = new THREE.Box3().setFromObject(scene);
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const targetH = 0.78; // world height for the standing cat
+  const s = targetH / maxDim;
+  scene.scale.setScalar(s);
+  // recompute box after scale
+  const box2 = new THREE.Box3().setFromObject(scene);
+  const c = box2.getCenter(new THREE.Vector3());
+  // center x/z, put feet on y=0
+  scene.position.x -= c.x;
+  scene.position.z -= c.z;
+  scene.position.y -= box2.min.y;
+  // Tripo model faces -z? The preview images show the cat facing camera; triplet
+  // convention: choose -z forward. Test visually: rotate so it faces +z.
+  scene.rotation.y = Math.PI; // flip if needed after visual check
+  return { size: size.multiplyScalar(s) };
+}
 
 interface CatRig {
   root: THREE.Group; // position on ground, yaw = heading
-  body: THREE.Group; // bob / crouch / pitch
-  head: THREE.Group; // yaw + pitch toward laser
-  eyeL: THREE.Mesh;
-  eyeR: THREE.Mesh;
-  legFL: THREE.Group;
-  legFR: THREE.Group;
-  legBL: THREE.Group;
-  legBR: THREE.Group;
-  tongue: THREE.Object3D;
-  tail: THREE.Group[];
+  body: THREE.Group; // bob / crouch / squash
+  modelPivot: THREE.Group; // visual lean / tilt
+  loader: Promise<void>;
 }
 
-function buildCat(): CatRig {
-  const furW = new THREE.MeshStandardMaterial({ color: FUR_W, roughness: 0.85 });
-  const furB = new THREE.MeshStandardMaterial({ color: FUR_B, roughness: 0.9 });
-  const skin = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.7 });
-  const eyeM = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.3 });
-  const irisM = new THREE.MeshStandardMaterial({ color: EYE, roughness: 0.25 });
+async function buildCat(root: THREE.Group, body: THREE.Group, modelPivot: THREE.Group): Promise<void> {
+  const loader = new GLTFLoader();
+  const gltf = await loader.loadAsync(MODEL_URL);
+  const model = gltf.scene;
+  normalizeModel(model);
+  modelPivot.add(model);
 
-  const root = new THREE.Group();
-  const body = new THREE.Group();
-  body.position.y = 0.42;
-  root.add(body);
-
-  // torso (long axis = z, cat faces +z)
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.66, 6, 14), furW);
-  torso.rotation.x = Math.PI / 2;
-  body.add(torso);
-
-  // black saddle patch
-  const patch = new THREE.Mesh(new THREE.CapsuleGeometry(0.345, 0.34, 4, 12), furB);
-  patch.rotation.x = Math.PI / 2;
-  patch.position.set(0.05, 0.05, -0.22);
-  body.add(patch);
-
-  // haunches
-  for (const s of [-1, 1]) {
-    const h = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), furW);
-    h.position.set(s * 0.24, -0.02, -0.45);
-    h.scale.set(0.8, 1, 1.15);
-    body.add(h);
+  const mat = (model.children[0] as THREE.Mesh)?.material as THREE.MeshStandardMaterial | undefined;
+  if (mat) {
+    mat.roughness = 0.92;
+    mat.metalness = 0;
   }
-  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), furW);
-  chest.position.set(0, -0.02, 0.42);
-  body.add(chest);
 
-  // head
-  const head = new THREE.Group();
-  head.position.set(0, 0.34, 0.62);
-  body.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 16), furW);
-  skull.scale.set(1, 0.95, 0.95);
-  head.add(skull);
-  // black cap over left ear/eye area
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.305, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), furB);
-  cap.rotation.z = 0.55;
-  cap.scale.set(1, 0.95, 0.95);
-  head.add(cap);
-
-  // muzzle
-  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfdfaf3, roughness: 0.8 }));
-  muzzle.position.set(0, -0.09, 0.24);
-  muzzle.scale.set(1.15, 0.8, 0.9);
-  head.add(muzzle);
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), skin);
-  nose.position.set(0, -0.03, 0.345);
-  head.add(nose);
-  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.015, 0.14), skin);
-  tongue.position.set(0, -0.1, 0.32);
-  tongue.visible = false;
-  head.add(tongue);
-
-  // ears
-  const earGeo = new THREE.ConeGeometry(0.11, 0.26, 8);
-  const earL = new THREE.Mesh(earGeo, furB);
-  earL.position.set(-0.18, 0.3, 0.02);
-  earL.rotation.z = 0.3;
-  earL.rotation.x = -0.15;
-  head.add(earL);
-  const earR = new THREE.Mesh(earGeo, furW);
-  earR.position.set(0.18, 0.3, 0.02);
-  earR.rotation.z = -0.3;
-  earR.rotation.x = -0.15;
-  head.add(earR);
-
-  // eyes
-  const mkEye = (s: number) => {
-    const g = new THREE.Group() as unknown as THREE.Mesh; // typed loosely, used as Object3D
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), irisM);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeM);
-    pupil.position.z = 0.05;
-    pupil.scale.set(0.7, 1.6, 0.8);
-    g.add(ball, pupil);
-    g.position.set(s * 0.13, 0.06, 0.25);
-    g.rotation.y = s * -0.28;
-    return g as unknown as THREE.Mesh;
-  };
-  const eyeL = mkEye(-1);
-  const eyeR = mkEye(1);
-  head.add(eyeL, eyeR);
-
-  // legs (pivot at hip/shoulder)
-  const mkLeg = (color: THREE.MeshStandardMaterial, x: number, z: number) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, -0.18, z);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 4, 10), color);
-    upper.position.y = -0.2;
-    pivot.add(upper);
-    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), color);
-    paw.position.y = -0.42;
-    paw.scale.set(1, 0.65, 1.2);
-    pivot.add(paw);
-    body.add(pivot);
-    return pivot;
-  };
-  const legFL = mkLeg(furW, -0.22, 0.4);
-  const legFR = mkLeg(furW, 0.22, 0.4);
-  const legBL = mkLeg(furW, -0.24, -0.44);
-  const legBR = mkLeg(furW, 0.24, -0.44);
-
-  // tail chain
-  const tail: THREE.Group[] = [];
-  let parent: THREE.Object3D = body;
-  for (let i = 0; i < 5; i++) {
-    const seg = new THREE.Group();
-    seg.position.set(0, i === 0 ? 0.05 : 0, i === 0 ? -0.74 : -0.19);
-    const mat = i === 4 ? furB : i === 0 ? furB : furW;
-    const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.055 - i * 0.005, 0.2, 3, 8), mat);
-    m.rotation.x = Math.PI / 2;
-    m.position.z = -0.1;
-    seg.add(m);
-    parent.add(seg);
-    parent = seg;
-    tail.push(seg);
-  }
-  // base tail curve
-  tail[0].rotation.x = 0.85;
-  tail[1].rotation.x = -0.35;
-  tail[2].rotation.x = 0.5;
-  tail[3].rotation.x = -0.15;
-
-  return { root, body, head, eyeL, eyeR, legFL, legFR, legBL, legBR, tongue, tail };
+  // material enhancements happen per material: turn shadows consistent
+  model.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) {
+      o.castShadow = false;
+      o.receiveShadow = false;
+    }
+  });
 }
 
 interface Controller {
   dispose: () => void;
 }
 
-function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean): Controller {
+function createScene(container: HTMLElement, host: HTMLElement): Controller {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -210,20 +120,17 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
   blob.position.y = 0.01;
   scene.add(blob);
 
-  const cat = buildCat();
-  if (reduced) {
-    // static seated pose
-    cat.root.position.set(0, 0, 0.4);
-    cat.head.rotation.set(-0.12, 0, 0.1);
-    scene.add(cat.root);
-    resize();
-    renderer.render(scene, camera);
-    return { dispose };
-  }
-  scene.add(cat.root);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  const modelPivot = new THREE.Group();
+  modelPivot.position.y = 0; // feet at y=0
+  body.add(modelPivot);
+  root.add(body);
+  scene.add(root);
+
+  const rig: CatRig = { root, body, modelPivot, loader: buildCat(root, body, modelPivot) };
 
   // ground-plane bounds (recomputed on resize by unprojecting corners)
-  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const bounds = { minX: -5, maxX: 5, minZ: -1.2, maxZ: 1.2 };
   const ndc = [new THREE.Vector2(-1, -1), new THREE.Vector2(1, -1), new THREE.Vector2(1, 1), new THREE.Vector2(-1, 1)];
   function computeBounds() {
@@ -258,8 +165,8 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
   let laserActive = false;
   let finePointer = window.matchMedia("(pointer: fine)").matches;
 
-  let active = false; // footer on screen
   let cursorClassOn = false;
+  let dotEl: HTMLElement | null = null;
 
   function clampToBounds(p: THREE.Vector3) {
     p.x = THREE.MathUtils.clamp(p.x, bounds.minX, bounds.maxX);
@@ -276,27 +183,28 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
     v.sub(camera.position).normalize();
     const t = -camera.position.y / v.y;
     const p = camera.position.clone().add(v.multiplyScalar(t));
-    clampToBounds(p);
+    clampToBounds(boundarySafety(p));
+    return p;
+  }
+  function boundarySafety(p: THREE.Vector3) {
     return p;
   }
 
   function placeLaser(e: PointerEvent) {
     const p = floorFromEvent(e);
-    laserVel.copy(p).sub(laser).divideScalar(1 / 60); // approx instantaneous velocity
+    laserVel.copy(p).sub(laser).multiplyScalar(30); // approx per-second velocity
     laser.copy(p);
-    laserSeen.lerp(p, 0.55); // playful reaction delay
     if (!laserActive) {
       laserActive = true;
       laserSeen.copy(p);
     }
-    if (finePointer && !cursorClassOn && !reduced) {
+    if (finePointer && !cursorClassOn) {
       cursorClassOn = true;
       host.classList.add("laser-on");
     }
-    const dot = dotEl;
-    if (dot) {
-      dot.style.opacity = "1";
-      dot.style.transform = `translate(${e.clientX - 7}px, ${e.clientY - 7}px) scale(1)`;
+    if (dotEl) {
+      dotEl.style.opacity = "1";
+      dotEl.style.transform = `translate(${e.clientX - 7}px, ${e.clientY - 7}px) scale(1)`;
     }
   }
 
@@ -306,8 +214,6 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
     host.classList.remove("laser-on");
     if (dotEl) dotEl.style.opacity = "0";
   }
-
-  let dotEl: HTMLElement | null = null;
 
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse" && e.pointerType !== "pen" && e.buttons === 0) return;
@@ -345,17 +251,15 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
   let modeT = 0;
   let cool = 0;
   let staticT = 0;
-  let blinkT = 2 + Math.random() * 3;
-  let blinkPhase = 0;
   const vel = new THREE.Vector3();
   const home = new THREE.Vector3(0, 0, 0.6);
   const pounceFrom = new THREE.Vector3();
   const pounceTo = new THREE.Vector3();
-  cat.root.position.set(0, 0, 0.6);
+  root.position.set(0, 0, 0.6);
 
   const tmp = new THREE.Vector3();
-  const prevPos = new THREE.Vector3();
   let visT = 0;
+  const bobBase = 0;
 
   function setMode(m: Mode) {
     mode = m;
@@ -367,12 +271,11 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
     // smooth the seen laser toward the real one (reaction delay)
     laserSeen.lerp(laser, Math.min(1, dt * 5.5));
 
-    const root = cat.root;
-    prevPos.copy(root.position);
+    void rig.loader;
 
     // laser stillness
     const lv = laserVel.length();
-    if (laserActive && lv < 0.035) staticT += dt;
+    if (laserActive && lv < 0.5) staticT += dt;
     else staticT = 0;
 
     const d = tmp.copy(laserSeen).sub(root.position);
@@ -388,7 +291,6 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
       if (mode === "groom" || mode === "settle") setMode("chase");
       if (mode === "chase") {
         if (dist < 1.45 && cool <= 0) setMode("crouch");
-        else if (dist > 0.25 && staticT > 0.9 && dist > 1.4) setMode("chase");
         else if (staticT > 0.9 && dist <= 1.2 && cool <= 0) setMode("paw");
       }
     }
@@ -444,10 +346,10 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
       speed = vel.length();
     }
 
-    // heading (smooth turn)
-    const facing = laserActive ? laserSeen : mode === "settle" ? home : null;
-    if (facing) {
-      const ang = Math.atan2(facing.x - root.position.x, facing.z - root.position.z);
+    // heading (smooth turn toward laser; both movement and body orientation)
+    const facingTarget = laserActive ? laserSeen : mode === "settle" ? home : null;
+    if (facingTarget) {
+      const ang = Math.atan2(facingTarget.x - root.position.x, facingTarget.z - root.position.z);
       const cur = root.rotation.y;
       let diff = ang - cur;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -455,126 +357,73 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
       root.rotation.y = cur + diff * Math.min(1, dt * 4.5);
     }
 
-    // ------- limb animation -------
+    // ------- body animation (no limb rig in the imported mesh) -------
     resetPose();
     const walk = Math.min(1, speed / 2.6);
     const stride = visT * (7 + speed * 3);
-    if (walk > 0.02) {
-      swing(cat.legFL, stride, walk);
-      swing(cat.legBR, stride, walk);
-      swing(cat.legFR, stride + Math.PI, walk);
-      swing(cat.legBL, stride + Math.PI, walk);
-      cat.body.position.y = 0.42 + Math.abs(Math.sin(stride * 0.5)) * 0.035 * walk;
-    }
+    // running bounce + slight forward lean with speed
+    body.position.y = bobBase + Math.abs(Math.sin(stride * 0.5)) * 0.045 * walk;
+    modelPivot.rotation.x = walk * 0.12;
 
     switch (mode) {
       case "crouch": {
         const p = Math.min(1, modeT / 0.45);
-        cat.body.position.y = 0.42 - 0.16 * p;
-        cat.body.rotation.x = 0.22 * p;
-        cat.tail[0].rotation.x = 0.85 + Math.sin(visT * 24) * 0.06 * p;
-        cat.head.rotation.x = -0.1 - 0.25 * p;
+        body.position.y = bobBase - 0.1 * p;
+        body.scale.y = 1 - 0.18 * p;
+        modelPivot.rotation.x = 0.2 * p;
         break;
       }
       case "pounce": {
-        cat.body.rotation.x = -0.12;
-        cat.legFR.rotation.x = -1.2;
-        cat.legFL.rotation.x = -0.9;
-        cat.legBR.rotation.x = 1.0;
-        cat.legBL.rotation.x = 0.8;
-        break;
-      }
-      case "bat": {
-        const s = Math.sin(modeT * 16);
-        cat.legFR.rotation.x = -0.5 - s * 0.9;
-        cat.head.rotation.x = -0.35;
-        cat.body.position.y = 0.42 - 0.04;
-        break;
-      }
-      case "paw": {
-        const leg = Math.floor(modeT / 0.8) % 2 === 0 ? cat.legFR : cat.legFL;
-        const s = Math.max(0, Math.sin(modeT * 9));
-        leg.rotation.x = -0.4 - s * 1.1;
-        cat.head.rotation.x = -0.5;
-        break;
-      }
-      case "groom": {
-        const T = 7;
-        const t = visT % T;
-        if (t < 3.4) {
-          cat.legFR.rotation.x = -1.5;
-          cat.legFR.rotation.y = -0.5;
-          cat.head.rotation.x = -0.15 - Math.sin(Math.min(t, 1.5) * 2) * 0.1;
-          cat.tongue.visible = t > 0.35 && t < 1.5;
-          if (t > 1.5) {
-            // face wipe: head wiggle
-            cat.head.rotation.z = Math.sin(t * 14) * 0.12 * Math.min(1, (t - 1.5));
-            cat.head.rotation.x = -0.28;
-          }
-        } else {
-          cat.tongue.visible = false;
-          cat.head.rotation.z = 0;
-          // content sit-and-sway
-          cat.body.position.y = 0.42 + 0.02 * Math.sin(visT * 1.6);
-        }
+        body.scale.y = 1.06;
+        modelPivot.rotation.x = -0.18;
         break;
       }
       default:
         break;
     }
-
-    // tail — lazy sway, faster & whip when chasing
-    const tailSpeed = mode === "chase" ? 5.5 : mode === "pounce" || mode === "bat" ? 9 : 1.7;
-    const tailAmp = mode === "chase" ? 0.55 : 0.3;
-    for (let i = 0; i < cat.tail.length; i++) {
-      const base = [0.85, -0.35, 0.5, -0.15, 0][i];
-      const ph = visT * tailSpeed - i * 0.7;
-      const seg = cat.tail[i];
-      if (i === 0) seg.rotation.x = base + Math.sin(ph) * 0.12;
-      seg.rotation.y = Math.sin(ph) * tailAmp * (0.5 + i * 0.25);
-      if (i > 2) seg.rotation.x = base + Math.cos(ph) * 0.18 * tailAmp;
-    }
-
-    // head looks at the laser
-    if (laserActive) {
-      const ang = Math.atan2(laser.x - root.position.x, laser.z - root.position.z) - root.rotation.y;
-      let yaw = wrap(ang) * 0.7;
-      yaw = THREE.MathUtils.clamp(yaw, -0.9, 0.9);
-      const targetPitch = THREE.MathUtils.clamp(-0.35 - (laser.z - root.position.z) * 0, -0.6, 0.2);
-      cat.head.rotation.y += (yaw - cat.head.rotation.y) * Math.min(1, dt * 8);
-      if (mode !== "groom" && mode !== "paw" && mode !== "crouch" && mode !== "bat") {
-        cat.head.rotation.x += (targetPitch - cat.head.rotation.x) * Math.min(1, dt * 6);
+    if (mode === "groom") {
+      // content sway + occasional paw-lick-ish lean
+      const t = visT % 7;
+      if (t < 3.2) {
+        modelPivot.rotation.z = Math.sin(t * 5) * 0.06;
+        body.position.y += Math.sin(t * 2.2) * 0.01;
+      } else {
+        body.position.y += 0.015 * Math.sin(visT * 1.6);
       }
-    } else if (mode === "chase") {
-      cat.head.rotation.y *= 0.9;
+    } else {
+      body.scale.y = 1 + 0.015 * Math.sin(visT * 9);
+
+      // tail sway is approximated by a gentle rear wiggle of the whole model
+      const tailAmp = mode === "chase" ? 0.1 : 0.045;
+      modelPivot.rotation.y = Math.sin(visT * (mode === "chase" ? 5.5 : 1.7)) * tailAmp;
     }
 
-    // blink
-    blinkT -= dt;
-    if (blinkT <= 0) {
-      blinkPhase = 0.22;
-      blinkT = 2.4 + Math.random() * 3.4;
+    // head tracking: a gentle bob toward the laser
+    if (laserActive) {
+      const pitch = THREE.MathUtils.clamp(-0.12 - 0.1 * Math.sin(visT * 2), -0.25, 0);
+      modelPivot.rotation.x += (pitch - modelPivot.rotation.x) * Math.min(1, dt * 6);
     }
-    if (blinkPhase > 0) {
-      blinkPhase = Math.max(0, blinkPhase - dt);
-      const s = blinkPhase > 0.11 ? 0.12 : 1;
-      cat.eyeL.scale.y = s;
-      cat.eyeR.scale.y = s;
-    } else {
-      cat.eyeL.scale.y = cat.eyeR.scale.y = 1;
-    }
+
+    blinkLogic(dt);
 
     // shadow blob follows cat
-    blob.position.x = cat.root.position.x;
-    blob.position.z = cat.root.position.z;
-    const air = Math.max(0, cat.root.position.y);
+    blob.position.x = root.position.x;
+    blob.position.z = root.position.z;
+    const air = Math.max(0, root.position.y);
     blob.scale.setScalar(1 - air * 0.35);
     (blob.material as THREE.MeshBasicMaterial).opacity = 1 - air * 0.5;
 
-    // laser dot screen position follows ground point (mouse already set it;
-    // this keeps DOM dot in sync when clamped)
-    void prevPos;
     renderer.render(scene, camera);
+  }
+
+  function resetPose() {
+    body.scale.y = 1;
+    modelPivot.rotation.set(0, 0, 0);
+  }
+
+  function blinkLogic(dt: number) {
+    // no eyelids in the mesh; skip (handled via texture? no) — nothing
+    void dt;
   }
 
   function wrap(a: number) {
@@ -584,17 +433,6 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
   }
   function easeOut(p: number) {
     return 1 - (1 - p) * (1 - p);
-  }
-  function swing(leg: THREE.Group, phase: number, amp: number) {
-    leg.rotation.x = Math.sin(phase) * 0.6 * amp;
-  }
-  function resetPose() {
-    cat.legFL.rotation.set(0, 0, 0);
-    cat.legFR.rotation.set(0, 0, 0);
-    cat.legBL.rotation.set(0, 0, 0);
-    cat.legBR.rotation.set(0, 0, 0);
-    cat.head.rotation.z = 0;
-    cat.tongue.visible = false;
   }
 
   // ---------------- loop control ----------------
@@ -606,7 +444,7 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
     if (!running) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    laserVel.multiplyScalar(0.86); // decay sensor noise
+    laserVel.multiplyScalar(0.86);
     step(dt);
     raf = requestAnimationFrame(tick);
   }
@@ -625,9 +463,8 @@ function createScene(container: HTMLElement, host: HTMLElement, reduced: boolean
   const io = new IntersectionObserver(
     (entries) => {
       for (const en of entries) {
-        active = en.isIntersecting;
-        setRunning(active);
-        if (!active) deactivate();
+        setRunning(en.isIntersecting);
+        if (!en.isIntersecting) deactivate();
       }
     },
     { threshold: 0.05 }
@@ -665,7 +502,7 @@ export default function LaserCatPlayground({ hostRef, reduced }: { hostRef: Reac
   useEffect(() => {
     if (!hostRef.current || !holder.current) return;
     if (reduced) return; // static: no interactive layer under reduced motion
-    const ctrl = createScene(holder.current, hostRef.current, false);
+    const ctrl = createScene(holder.current, hostRef.current);
     return () => ctrl.dispose();
   }, [hostRef, reduced]);
 
