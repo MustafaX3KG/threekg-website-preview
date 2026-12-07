@@ -3,12 +3,11 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 /**
- * Interactive footer cat — Tux.
- * - Model: public/assets/models/tux-cat.glb (~100 KB, embedded clips:
- *   Idle / Groom / Run / Pounce). Articulated object hierarchy animated with
- *   AnimationMixer; navigate by moving/rotating the WRAPPER group, never the
- *   Body node inside.
- * - Idle + Groom alternate when no pointer is inside the footer.
+ * Interactive footer cat — Tux (enhanced static mesh).
+ * - Model: public/assets/models/tux-enhanced.glb (static, no clips). Motion is
+ *   procedural: whole-mesh bounce/lean/squash on a wiggle pivot inside the
+ *   wrapper group; navigation moves the wrapper.
+ * - Idle sway + groom-ish wiggle when no pointer is inside the footer.
  * - Pointer inside the footer becomes a red glowing laser dot mapped onto the
  *   ground plane (cursor hidden, normal cursor over links — see Footer.tsx).
  * - Cat turns/moves smoothly toward the dot (Run), plays Pounce near the
@@ -20,7 +19,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 type LaserState = "idle" | "chase" | "pounce";
 
-const MODEL_URL = "assets/models/tux-cat.glb";
+const MODEL_URL = "assets/models/tux-enhanced.glb";
 const POUNCE_RANGE = 1.6;
 const LASER_LERP = 5.5; // reaction delay on the "seen" dot
 
@@ -71,72 +70,39 @@ function createScene(container: HTMLElement, host: HTMLElement): Controller {
   blob.position.y = 0.01;
   scene.add(blob);
 
-  // wrapper group: puppet moved by application logic (model's Body is
-  // controlled by the clips)
+  // wrapper group: puppet moved by application logic; pivot adds procedural
+  // body motion (static mesh — no embedded clips)
   const cat = new THREE.Group();
+  const pivot = new THREE.Group();
+  cat.add(pivot);
   scene.add(cat);
 
-  type Actions = Record<string, THREE.AnimationAction>;
-  let mixer: THREE.AnimationMixer | null = null;
-  let actions: Actions = {};
-  let modelHeight = 2.4; // refined after load (model units)
+  let modelHeight = 0.95; // refined after load (model units)
 
   const load = new GLTFLoader()
     .loadAsync(MODEL_URL)
     .then((gltf) => {
       const model = gltf.scene;
-      cat.add(model);
-      mixer = new THREE.AnimationMixer(model);
-      actions = Object.fromEntries(
-        gltf.animations.map((clip) => [clip.name, mixer!.clipAction(clip)])
-      );
-      // Idle is the baseline action; crossfades layer on top of it.
-      actions.Idle?.play();
-      setBaseAction("idle");
+      pivot.add(model);
       // contact shadow size from model bounds
       const box = new THREE.Box3().setFromObject(model);
-      modelHeight = box.getSize(new THREE.Vector3()).y;
-      const s = 1.1 / modelHeight; // wrapper scale so cat stands ~1.1 units tall
-      cat.scale.setScalar(Number.isFinite(s) ? Math.min(2, Math.max(0.05, s)) : 0.5);
-      blob.scale.setScalar(cat.scale.x * modelHeight * 0.8);
+      const size = box.getSize(new THREE.Vector3());
+      modelHeight = size.y || modelHeight;
+      const s = 1.0 / modelHeight; // wrapper scale so cat stands ~1 unit tall
+      const scale = Number.isFinite(s) ? Math.min(2, Math.max(0.05, s)) : 0.5;
+      cat.scale.setScalar(scale);
+      // feet on floor
+      model.position.y -= box.min.y;
+      modelHeight *= scale;
+      blob.scale.setScalar(modelHeight * 0.9);
       renderer.render(scene, camera);
     })
     .catch((err) => {
-      console.warn("[LaserCat] failed to load tux-cat.glb", err);
+      console.warn("[LaserCat] failed to load tux-enhanced.glb", err);
     });
 
-  // ---------------- action blending ----------------
-  const fades: Partial<Record<LaserState, THREE.AnimationAction>> = {};
-  let currentBase: THREE.AnimationAction | null = null;
-
-  function playClip(name: string, loop: 2200 | 2201, reset = false): THREE.AnimationAction | null {
-    const a = actions[name];
-    if (!a) return null;
-    if (reset) {
-      a.reset();
-      a.setLoop(THREE.LoopOnce, 1);
-      a.clampWhenFinished = true;
-    } else {
-      a.setLoop(loop, Infinity);
-    }
-    a.setEffectiveWeight(1);
-    if (currentBase && currentBase !== a) a.crossFadeFrom(currentBase, 0.2, false);
-    a.play();
-    return a;
-  }
-
-  function setBaseAction(state: LaserState) {
-    let next: THREE.AnimationAction | null = null;
-    if (state === "chase") next = playClip("Run", 2200);
-    else if (state === "pounce") next = playClip("Pounce", 2201, true);
-    else {
-      // idle default; alternate with Groom
-      const useGroom = actions.Groom && Math.random() < 0.45;
-      next = playClip(useGroom ? "Groom" : "Idle", 2200);
-    }
-    if (next) currentBase = next;
-  }
-  void fades;
+  // procedural clip stand-in
+  let gaitT = 0;
 
   // ---------------- ground-plane bounds ----------------
   const bounds = { minX: -5, maxX: 5, minZ: -1.2, maxZ: 1.2 };
@@ -254,7 +220,8 @@ function createScene(container: HTMLElement, host: HTMLElement): Controller {
   let state: LaserState = "idle";
   let stateT = 0;
   let cool = 0;
-  let idleSwapT = 4 + Math.random() * 4; // next Idle/Groom interchange
+
+
   const home = new THREE.Vector3(0, 0, 0.55);
   const vel = new THREE.Vector3();
   const pounceFrom = new THREE.Vector3();
@@ -266,7 +233,6 @@ function createScene(container: HTMLElement, host: HTMLElement): Controller {
   function setState(s: LaserState) {
     state = s;
     stateT = 0;
-    setBaseAction(s);
   }
 
   function step(dt: number) {
@@ -274,7 +240,7 @@ function createScene(container: HTMLElement, host: HTMLElement): Controller {
     visT += dt;
     stateT += dt;
     cool = Math.max(0, cool - dt);
-    if (mixer) mixer.update(dt);
+
 
     // seen-dot easing (playful reaction delay)
     if (laserActive) laserSeen.lerp(laser, Math.min(1, dt * LASER_LERP));
@@ -297,15 +263,45 @@ function createScene(container: HTMLElement, host: HTMLElement): Controller {
       }
     }
 
-    // idle: periodically alternate Idle / Groom
-    if (state === "idle") {
-      idleSwapT -= dt;
-      if (idleSwapT <= 0) {
-        idleSwapT = 5 + Math.random() * 5;
-        const curIsGroom = currentBase?.getClip().name === "Groom";
-        const next = curIsGroom ? "Idle" : "Groom";
-        const a = playClip(next, 2200);
-        if (a) currentBase = a;
+    // procedural body motion on the pivot
+    gaitT += dt;
+    pivot.rotation.set(0, 0, 0);
+    pivot.position.y = 0;
+    pivot.scale.set(1, 1, 1);
+    const walkAmp = Math.min(1, vel.length() / 2.6);
+    if (state === "chase") {
+      // run cycle: bounce + rock + slight forward lean
+      const ph = gaitT * (8 + walkAmp * 4);
+      pivot.position.y = Math.abs(Math.sin(ph * 0.5)) * 0.06 * modelHeight * (0.3 + walkAmp);
+      pivot.rotation.z = Math.sin(ph) * 0.05 * (0.4 + walkAmp);
+      pivot.rotation.x = 0.1 * walkAmp;
+      pivot.scale.y = 1 + 0.03 * Math.sin(ph * 2);
+    } else if (state === "pounce") {
+      const p = Math.min(1, stateT / 0.6);
+      // crouch → stretch → land squash
+      if (p < 0.25) {
+        const q = p / 0.25;
+        pivot.scale.y = 1 - 0.22 * q;
+        pivot.rotation.x = 0.18 * q;
+      } else if (p < 0.75) {
+        const q = (p - 0.25) / 0.5;
+        pivot.scale.y = 1 - 0.22 + 0.34 * q;
+        pivot.rotation.x = 0.18 - 0.45 * q;
+      } else {
+        const q = (p - 0.75) / 0.25;
+        pivot.scale.y = 1.12 - 0.12 * q;
+        pivot.rotation.x = -0.27 + 0.27 * q;
+      }
+    } else {
+      // idle: slow sway + periodic groom-ish wiggle (lick motion feel)
+      const g = gaitT % 9;
+      if (g < 4) {
+        // groom: head-down wiggle approximated by pitch bob + tiny yaw shake
+        pivot.rotation.x = 0.08 + Math.sin(g * 6) * 0.04;
+        pivot.rotation.y = Math.sin(g * 11) * 0.03;
+      } else {
+        pivot.position.y = 0.015 * modelHeight * Math.sin(gaitT * 1.7);
+        pivot.rotation.z = Math.sin(gaitT * 0.9) * 0.02;
       }
     }
 
@@ -345,10 +341,10 @@ function createScene(container: HTMLElement, host: HTMLElement): Controller {
       cat.rotation.y += diff * Math.min(1, dt * 4.2);
     }
 
-    // pounce hop (wrapper adds a little vertical arc on top of the clip)
+    // pounce hop (wrapper vertical arc; pivot adds the crouch/stretch look)
     if (state === "pounce") {
-      const p = THREE.MathUtils.clamp(stateT / 0.6, 0, 2);
-      cat.position.y = Math.sin(Math.min(p, 1) * Math.PI) * 0.22 * cat.scale.x * (modelHeight * 0.4);
+      const p = THREE.MathUtils.clamp(stateT / 0.6, 0, 1);
+      cat.position.y = Math.sin(p * Math.PI) * 0.35 * modelHeight;
     } else {
       cat.position.y = 0;
     }
@@ -414,7 +410,6 @@ function createScene(container: HTMLElement, host: HTMLElement): Controller {
     mq.removeEventListener?.("change", onPointerKind);
     window.removeEventListener("resize", resize);
     host.classList.remove("laser-on");
-    mixer?.stopAllAction();
     renderer.dispose();
     renderer.domElement.remove();
   }
