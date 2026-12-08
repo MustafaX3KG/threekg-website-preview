@@ -1,8 +1,11 @@
+import { useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCms } from "../data/cms";
+import LaserCatPlayground from "./LaserCat";
 
 export default function Footer() {
   const cms = useCms();
+  const footerRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const settings = cms?.settings;
   const footerLinks = settings?.footerLinks?.length
@@ -15,14 +18,19 @@ export default function Footer() {
 
   return (
     <footer
+      ref={footerRef}
       id="contact"
-      className="px-[var(--space-page)] pb-10 pt-[var(--space-section)]"
+      className="relative px-[var(--space-page)] pb-10 pt-[var(--space-section)]"
       style={{
         backgroundColor: "var(--color-inverse-background)",
         color: "var(--color-inverse-foreground)",
         fontFamily: "var(--font-sans)",
+        isolation: "isolate",
       }}
     >
+      <LaserCatPlayground hostRef={footerRef} reduced={!!reduceMotion} />
+      {/* content sits above the cat canvas; links keep the normal pointer */}
+      <div className="relative z-10 [&_a]:!cursor-pointer">
       <p className="mb-8 font-mono text-xs uppercase tracking-[0.16em]">{settings?.contactLabel || "(get in touch)"}</p>
 
       <motion.a
@@ -61,6 +69,7 @@ export default function Footer() {
       <div className="mt-16 flex items-end justify-between border-t border-[color-mix(in_srgb,var(--color-inverse-foreground)_20%,transparent)] pt-5 font-mono text-xs text-[var(--color-muted)]">
         <span>{settings?.copyright || "© 2026 3KG"}</span>
         <span>Strategy first. Impact always.</span>
+      </div>
       </div>
     </footer>
   );
