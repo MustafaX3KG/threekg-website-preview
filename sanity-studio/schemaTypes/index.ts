@@ -10,6 +10,8 @@ import {contentSection} from './objects/contentSection'
 import {sectionReference} from './objects/sectionReference'
 import {imageDisplay} from './objects/imageDisplay'
 import {textStyle} from './objects/textStyle'
+import {caseExhibition} from './documents/caseExhibition'
+import {exhibitionPartTypes} from './objects/exhibitionParts'
 
 export const schemaTypes = [
   link,
@@ -24,4 +26,6 @@ export const schemaTypes = [
   project,
   clientSector,
   teamMember,
+  ...exhibitionPartTypes,
+  caseExhibition,
 ]
