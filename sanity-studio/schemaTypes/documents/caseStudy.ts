@@ -13,9 +13,33 @@ export const caseStudy = defineType({
   ],
   fields: [
     defineField({name: 'title', title: 'Title', type: 'string', group: 'meta', validation: (rule) => rule.required()}),
-    defineField({name: 'slug', title: 'URL slug (/work/<slug>/)', type: 'slug', group: 'meta', options: {source: 'title'}, validation: (rule) => rule.required()}),
+    defineField({
+      name: 'slug',
+      title: 'URL slug (/work/<slug>/)',
+      type: 'slug',
+      group: 'meta',
+      description: 'Chapters of one project share this slug and appear on one page in chapter order.',
+      options: {
+        source: 'title',
+        // Only the slug + chapter pair must be unique, so later chapters can join the same page.
+        isUnique: async (slug, context) => {
+          const id = context.document?._id.replace(/^drafts\./, '') ?? ''
+          const params = {slug, chapter: context.document?.chapterNumber ?? '', id, draft: `drafts.${id}`}
+          const query = 'count(*[_type == "caseStudy" && slug.current == $slug && chapterNumber == $chapter && !(_id in [$id, $draft])])'
+          return (await context.getClient({apiVersion: '2026-11-29'}).fetch<number>(query, params)) === 0
+        },
+      },
+      validation: (rule) => rule.required(),
+    }),
     defineField({name: 'project', title: 'Work project card', type: 'reference', to: [{type: 'project'}], group: 'meta'}),
-    defineField({name: 'chapterNumber', title: 'Chapter number', type: 'string', group: 'meta'}),
+    defineField({
+      name: 'chapterNumber',
+      title: 'Chapter number',
+      type: 'string',
+      group: 'meta',
+      description: 'Two digits ("01", "02"); sets the chapter order on the page.',
+      validation: (rule) => rule.required().regex(/^\d{2}$/, {name: 'two digits'}),
+    }),
     defineField({name: 'chapterTitle', title: 'Chapter title', type: 'string', group: 'meta'}),
     defineField({
       name: 'approval',

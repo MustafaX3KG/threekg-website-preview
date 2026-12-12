@@ -50,8 +50,8 @@ confirmed for any file** — it needs a check against the ALX ad accounts before
 
 ## Missing originals and open questions (flagged, nothing substituted)
 
-1. **Malak Hatem influencer video** (`alx 1 external use.mp4`, `108O_eEIdxz4aGs67zFT6-mEIcnmkJ1Hf`, 95 MB) — over the Drive connector's 10 MB limit, so it could not be pulled here. Her results are on the page; her video is not. Download manually and add it to the Influencer partners block (CMS field ready).
-2. **Other influencer videos** — Mohamed Assal (`15lL7aFM…`, 125 MB), Wael El Basel (`1dtxnDgY…`, 101 MB), Moula/Amira landscape & vertical finals — same size limit. Not used.
+1. **Malak Hatem influencer video** (`alx 1 external use.mp4`, `108O_eEIdxz4aGs67zFT6-mEIcnmkJ1Hf`, 95.4 MB, 1080×1920 H.264 at about 9.9 Mbps). Too large for the Drive connector, but the original is retrievable byte-for-byte through its share link (`drive.usercontent.google.com`). Not yet downloaded; waiting for approval. See `creative-review-v1.md`.
+2. **Other influencer videos.** Mohamed Assal (`Alx 2 .mp4`, `15lL7aFMu9l7TGOLVDuVeoQyv-K60XGty`, 125.4 MB) and `ALX.Campaign (2).mp4` (`1dtxnDgYSpz3hTxo17FDZcZcuwqzk93ql`, 101.0 MB, believed to be Wael El Basel; confirm). Retrievable the same way. Moula/Amira landscape and vertical finals are still to check.
 3. **ALX "Quick Launch" final-asset folders** (`1Vwramx…`, `1asqMK0…`, `1KaVs8q…`, `1Me6Iv58…`, `1W93SI79…`, `1nxhPwbk…`, `16byyuPW…`) — ALX-owned, no access. **The "33 assets (24 designs + 9 videos)" figure is ALX's brand-template inventory** (the deck's static ads are Lorem-ipsum templates). It is not 3KG output and is not used.
 4. **Jan 2023 ad-set file IDs** — files were pulled from the AD Set 2023 folder; record their IDs before migrating to Sanity.
 5. **The landing-page screenshot is ALX's pan-African page**, not 3KG's restructured Egyptian page. It is labelled "Starting point". A capture of the final `lp.alxafrica.com/se-na/` page was not found — if one exists, it should replace or follow it.

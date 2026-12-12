@@ -94,7 +94,8 @@ export type CaseStudy = {
 const media = `{kind, alt, caption, aspect, hasSound, hideOnMobile, status, date, source,
   "url": select(kind == "video" => video.asset->url, image.asset->url), "posterUrl": poster.asset->url}`
 
-export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug][0]{
+// Every published chapter on this page, in order. Chapters of one project share the page slug.
+export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug] | order(chapterNumber asc){
   title, "slug": slug.current, chapterNumber, chapterTitle, approval, nav, palette,
   "seo": seo{title, description, "imageUrl": image.asset->url},
   "sections": sections[]{
@@ -110,31 +111,31 @@ export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug][
   }
 }`
 
-const projectId = import.meta.env.VITE_SANITY_PROJECT_ID || 'xzj13sw0'
-const dataset = import.meta.env.VITE_SANITY_DATASET || 'production'
-
 /**
- * Loads a case study from Sanity and falls back to the local fixture until the
- * document exists (it is not created in production before approval).
+ * Loads a page's chapters from Sanity and falls back to the local fixture until a
+ * chapter is published (none is created in production before approval).
  * `?source=fixture` forces the fixture.
  */
-export function useCaseStudy(slug: string, fixture: CaseStudy) {
-  const [study, setStudy] = useState<CaseStudy>(fixture)
+export function useCaseStudy(slug: string, fixture: CaseStudy[]) {
+  const [chapters, setChapters] = useState<CaseStudy[]>(fixture)
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('source') === 'fixture') return
+    const projectId = import.meta.env.VITE_SANITY_PROJECT_ID || 'xzj13sw0'
+    const dataset = import.meta.env.VITE_SANITY_DATASET || 'production'
     const controller = new AbortController()
     const params = `$slug=${encodeURIComponent(JSON.stringify(slug))}`
     fetch(`https://${projectId}.apicdn.sanity.io/v2026-11-29/data/query/${dataset}?query=${encodeURIComponent(caseStudyQuery)}&${params}`, {signal: controller.signal})
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
-        if (payload?.result?.sections?.length) setStudy(payload.result)
+        const published = (payload?.result ?? []).filter((chapter: CaseStudy) => chapter.sections?.length)
+        if (published.length) setChapters(published)
       })
       .catch(() => undefined) // offline or blocked: keep the fixture
     return () => controller.abort()
   }, [slug])
 
-  return study
+  return chapters
 }
 
 // Fixture paths are site-root relative ("assets/..."); case-study pages live two folders deep.
