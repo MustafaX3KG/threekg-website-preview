@@ -80,9 +80,13 @@ On mobile, 6 of the first 7 screens are text. The first piece of campaign artwor
   - LP image folders. These are mostly Shutterstock, so they are licensed stock and not 3KG artwork.
 - **Direction:** flip the hierarchy. Lead with 3KG's proposal and output: the deck's restructured flow,
   the hero from exploration to final, the SE reel playing in a device frame and the thank-you step.
-  Shrink the ALX page to a small "before" thumbnail with the seven changes annotated on it. A capture
-  of the final `lp.alxafrica.com/se-na/` page is still missing, and it is the single most valuable
-  asset to find.
+  Shrink the ALX page to a small "before" thumbnail with the seven changes annotated on it.
+- **New evidence of the final page (from the downloaded masters).** Mohamed Assal's video screen-records
+  the live `lp.alxafrica.com/se-na` page in March 2023: "ALX Tech Programmes Egypt", the
+  fully-sponsored hero and the programme cards. Malak Hatem's video shows the Cloud Computing page and
+  the application step. Used as moving footage, these show the page doing its job inside the campaign:
+  influencer, then landing page, then apply. That is also the best bridge between sections C and E.
+  Confirm 3KG authorship of the final pages first.
 
 ## 5. Egypt and Morocco
 
@@ -124,21 +128,20 @@ Shared language across the AMAN and Nuxera experiences, which ALX v1 lacks:
 
 ## Influencer videos: retrieval without loss of quality
 
-- All three Q1 2023 originals are reachable **byte-for-byte**: their share links serve the original
-  file on `drive.usercontent.google.com`, which this environment can reach. Byte-range probe, nothing
-  saved:
-  - Malak Hatem: `alx 1 external use.mp4`, 95.4 MB, 1080×1920 H.264 at about 9.9 Mbps, AAC.
-  - Mohamed Assal: `Alx 2 .mp4`, 125.4 MB.
-  - `ALX.Campaign (2).mp4`, 101.0 MB. Inventory lists it as Wael El Basel; confirm the attribution.
-- **Proposed workflow, after approval:**
-  1. Download each master and record its checksum.
-  2. Keep the masters out of git.
-  3. Encode one web derivative per video: same resolution, H.264 CRF ≈ 20, AAC 160 kbps, faststart,
-     plus a poster frame taken from the video itself.
-  4. Play muted with a sound-on control, as the Moula reel does.
-- No re-recorded, social-compressed or unrelated footage is used.
-- Fallbacks if a link is closed: someone with access downloads the file, or attaches a computer
-  folder to the session.
+- **Done, 12 Dec 2026.** All three Q1 2023 masters were downloaded byte-for-byte from their share links
+  on `drive.usercontent.google.com`. File sizes match Drive, each decodes with 0 errors, and the
+  checksums are recorded. They are kept out of git in `review/masters/`. Specs are in
+  `asset-inventory.md`.
+- One master is 4K at 60 fps (`ALX.Campaign (2).mp4`), and its creator is **unconfirmed**. Please name
+  them from the archive rather than by appearance.
+- **Proposed web derivatives, after the design round:**
+  - same frame rate;
+  - 1080×1920 (the 4K master scaled once);
+  - H.264 CRF ≈ 20, AAC 160 kbps, faststart;
+  - a poster frame taken from the video itself;
+  - muted with a sound-on control.
+
+  No re-recorded, social-compressed or unrelated footage is used.
 
 ## Decisions for Ayman
 
@@ -146,4 +149,4 @@ Shared language across the AMAN and Nuxera experiences, which ALX v1 lacks:
 2. Gallery: three beats with hero pieces and about 15 on the wall vs. the full 23 in one run.
 3. Landing page: lead with 3KG's deck and SE reel, with the ALX page as a "before" thumbnail.
 4. Adopt the AMAN/Nuxera conventions (numbered scenes, provenance badges, review header).
-5. Approve downloading the three influencer masters, about 320 MB in total.
+5. Use the influencer videos (and their landing-page moments) in Channels and Journey once talent and ALX rights are signed off (`publication-checklist.md` rows 1 and 3).

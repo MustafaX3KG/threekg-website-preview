@@ -50,11 +50,20 @@ confirmed for any file** — it needs a check against the ALX ad accounts before
 
 ## Missing originals and open questions (flagged, nothing substituted)
 
-1. **Malak Hatem influencer video** (`alx 1 external use.mp4`, `108O_eEIdxz4aGs67zFT6-mEIcnmkJ1Hf`, 95.4 MB, 1080×1920 H.264 at about 9.9 Mbps). Too large for the Drive connector, but the original is retrievable byte-for-byte through its share link (`drive.usercontent.google.com`). Not yet downloaded; waiting for approval. See `creative-review-v1.md`.
-2. **Other influencer videos.** Mohamed Assal (`Alx 2 .mp4`, `15lL7aFMu9l7TGOLVDuVeoQyv-K60XGty`, 125.4 MB) and `ALX.Campaign (2).mp4` (`1dtxnDgYSpz3hTxo17FDZcZcuwqzk93ql`, 101.0 MB, believed to be Wael El Basel; confirm). Retrievable the same way. Moula/Amira landscape and vertical finals are still to check.
+1. **Influencer video masters, downloaded byte-for-byte (12 Dec 2026).** File sizes match Drive exactly, each decodes with 0 errors, and SHA-256 sums are in `review/masters/SHA256SUMS`. The masters are kept **out of git** (`review/` is excluded); they are not on the page yet.
+   | File (Drive ID) | Spec | SHA-256 (first 12) |
+   |---|---|---|
+   | `alx 1 external use.mp4` (`108O_eEIdxz4aGs67zFT6-mEIcnmkJ1Hf`), Malak Hatem per the archive | 1080×1920, 25 fps, H.264 9.9 Mbps, AAC 48 kHz stereo, 75.0 s | `9cad83d43afc` |
+   | `Alx 2 .mp4` (`15lL7aFMu9l7TGOLVDuVeoQyv-K60XGty`), Mohamed Assal per the archive | 1080×1920, 25 fps, H.264 16.4 Mbps, AAC, 60.4 s | `262d0dcd4ec8` |
+   | `ALX.Campaign (2).mp4` (`1dtxnDgYSpz3hTxo17FDZcZcuwqzk93ql`), **creator unconfirmed** (inventory guessed Wael El Basel; the file name does not say) | 2160×3840, 60 fps, H.264 12.0 Mbps, AAC, 65.8 s | `bc280d07700e` |
+2. **Moula/Amira landscape and vertical finals**: not checked yet.
 3. **ALX "Quick Launch" final-asset folders** (`1Vwramx…`, `1asqMK0…`, `1KaVs8q…`, `1Me6Iv58…`, `1W93SI79…`, `1nxhPwbk…`, `16byyuPW…`) — ALX-owned, no access. **The "33 assets (24 designs + 9 videos)" figure is ALX's brand-template inventory** (the deck's static ads are Lorem-ipsum templates). It is not 3KG output and is not used.
 4. **Jan 2023 ad-set file IDs** — files were pulled from the AD Set 2023 folder; record their IDs before migrating to Sanity.
-5. **The landing-page screenshot is ALX's pan-African page**, not 3KG's restructured Egyptian page. It is labelled "Starting point". A capture of the final `lp.alxafrica.com/se-na/` page was not found — if one exists, it should replace or follow it.
+5. **The landing-page screenshot is ALX's pan-African page**, not 3KG's restructured Egyptian page. It is labelled "Starting point". No standalone capture of the final page was found, but **two influencer masters screen-record the live Egyptian pages (March 2023)**:
+   - **Mohamed Assal, about 24–47 s:** a Google result for `lp.alxafrica.com/se-na` ("ALX Tech Programmes Egypt"); the hero "This is [your ticket] to a f[uture] career / All programmes fully sponsored / Application deadline / in partnership with Mastercard Foundation"; the programme cards with Apply Now.
+   - **Malak Hatem, about 62–67 s:** the Cloud Computing page ("Kickstart a future-proof career in Cloud Computing", deadline 27 March) and the application assessment.
+
+   Reference stills are in `review/masters/lp-evidence/`. Before showing these as 3KG's page, confirm that 3KG designed and built them. Malak's frames include her personal link list, which must be cropped out.
 6. **Publication status** of every creative is unconfirmed (see status key).
 7. **Excluded:** Salesforce story 4 — its copy reads "Break into digital marketing!" on a Salesforce ad (copy/asset mismatch in the source). Shutterstock photos in "LPs Loc-Images" and "Hubs" — stock, not campaign artwork.
 8. **Not used, needs verification:** monthly reach totals (e.g. 20,961,716 — period/attribution unclear); content volumes (50 posts + 99 stories, 36 posts + 180 stories — platform labels unclear); Facebook messaging conversations 233 (Jan) → 2,069 (Apr) — confirm the metric definition before use.
