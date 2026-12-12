@@ -1,0 +1,39 @@
+/* Case-study helpers: tones derive from each section's text colour, so they work on paper, ink and brand themes. */
+.cs-muted {
+  color: color-mix(in srgb, currentColor 64%, transparent);
+}
+
+.cs-line {
+  border-color: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.cs-line-bg {
+  background-color: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.cs-chip {
+  padding: 0.45rem 0.7rem;
+  background: color-mix(in srgb, var(--color-inverse-background) 72%, transparent);
+  color: var(--color-inverse-foreground);
+  backdrop-filter: blur(8px);
+}
+
+.cs-opening-scrim {
+  background: linear-gradient(to top, var(--cs-brand-bg) 12%, color-mix(in srgb, var(--cs-brand-bg) 55%, transparent) 55%, color-mix(in srgb, var(--cs-brand-bg) 25%, transparent));
+}
+
+.cs-wall {
+  --wall-h: min(50svh, 26rem);
+}
+
+@media (min-width: 48rem) {
+  .cs-wall {
+    --wall-h: min(62svh, 44rem);
+  }
+}
+
+.cs-root :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+

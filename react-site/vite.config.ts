@@ -7,5 +7,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: "dist",
+    rollupOptions: {
+      // Each case study gets a permanent, crawlable URL: work/<slug>/
+      input: {
+        main: "index.html",
+        "alx-arabia": "work/alx-arabia/index.html",
+      },
+    },
   },
 });
